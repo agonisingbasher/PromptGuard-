@@ -1,0 +1,26 @@
+{
+  "name": "promptguard-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "build": "npm run build -w @promptguard/shared && npm run build -w @promptguard/engine && npm run build -w @promptguard/api",
+    "pretypecheck": "npm run build -w @promptguard/shared && npm run build -w @promptguard/engine",
+    "typecheck": "npm run typecheck -w @promptguard/shared && npm run typecheck -w @promptguard/engine && npm run typecheck -w @promptguard/api",
+    "test": "npm run test -w @promptguard/engine",
+    "dev:api": "npm run dev -w @promptguard/api",
+    "start:api": "npm run start -w @promptguard/api",
+    "clean": "rm -rf packages/*/dist apps/*/dist"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  }
+}

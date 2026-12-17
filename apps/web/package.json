@@ -1,0 +1,10 @@
+{
+  "name": "@promptguard/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "echo \"apps/web sera implementado no Lote 3\"",
+    "typecheck": "echo \"apps/web sera implementado no Lote 3\""
+  }
+}
