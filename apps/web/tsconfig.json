@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "types": ["vite/client","node"],
+    "types": ["vite/client", "node"],
     "target": "ES2022",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
@@ -12,7 +12,11 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
     "isolatedModules": true,
-    "noEmit": true
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@promptguard/engine": ["../../packages/engine/src/index.ts"]
+    }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx","vite.config.ts"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "vite.config.ts"]
 }
