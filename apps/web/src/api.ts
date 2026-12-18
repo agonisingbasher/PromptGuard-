@@ -6,6 +6,7 @@ import type {
   Finding,
   FindingCategory,
   PaginatedHistoryResponseDto,
+  ProviderErrorCode,
   Severity
 } from "./types";
 
@@ -55,12 +56,12 @@ function cleanText(value: unknown, max: number): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
-function parseAiFindings(raw: string): Finding[] {
+function parseAiFindings(raw: string, provider: ByokProvider, model: string): Finding[] {
   const start = raw.indexOf("{");
   const end = raw.lastIndexOf("}");
-  if (start < 0 || end <= start) throw new Error("The AI provider did not return valid JSON.");
+  if (start < 0 || end <= start) throw new ProviderError({ code: "invalid_json", message: "The AI provider did not return valid JSON.", provider, model });
   const parsed = asRecord(JSON.parse(raw.slice(start, end + 1)) as unknown);
-  if (!parsed) throw new Error("The AI provider did not return valid JSON.");
+  if (!parsed) throw new ProviderError({ code: "invalid_json", message: "The AI provider did not return valid JSON.", provider, model });
   const rawFindings = Array.isArray(parsed.findings) ? parsed.findings : [];
   const findings: Finding[] = [];
   for (const item of rawFindings.slice(0, 8)) {
@@ -86,8 +87,72 @@ function parseAiFindings(raw: string): Finding[] {
       source: "ai"
     });
   }
+  if (rawFindings.length > 0 && findings.length === 0) {
+    throw new ProviderError({ code: "validation_failed", message: "No AI finding passed validation.", provider, model });
+  }
   return findings;
 }
+
+export class ProviderError extends Error {
+  readonly code: ProviderErrorCode;
+  readonly status: number | null;
+  readonly provider: ByokProvider;
+  readonly model: string;
+  readonly retryAfter: string | null;
+
+  constructor(options: {
+    code: ProviderErrorCode;
+    message: string;
+    provider: ByokProvider;
+    model: string;
+    status?: number | null;
+    retryAfter?: string | null;
+  }) {
+    super(options.message);
+    this.name = "ProviderError";
+    this.code = options.code;
+    this.provider = options.provider;
+    this.model = options.model;
+    this.status = options.status ?? null;
+    this.retryAfter = options.retryAfter ?? null;
+  }
+}
+
+export function classifyProviderError(status: number, message: string, detail = ""): ProviderErrorCode {
+  const text = (detail + " " + message).toLowerCase();
+  if (status === 401 || text.includes("invalid api key") || text.includes("invalid_api_key") || text.includes("authentication")) return "auth";
+  if (status === 404 || text.includes("decommission") || text.includes("model_not_found") || text.includes("model not found") || text.includes("does not exist")) return "model_not_found";
+  if (status === 403 || text.includes("permission") || text.includes("does not have access") || text.includes("not authorized")) return "model_access";
+  if (status === 429 || text.includes("rate limit") || text.includes("quota")) return "rate_limit";
+  if (status === 400 || status === 422) return "bad_request";
+  if (status >= 500) return "provider_unavailable";
+  return "unknown";
+}
+
+const FINDINGS_JSON_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["findings"],
+  properties: {
+    findings: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["title", "category", "severity", "line", "explanation", "evidence", "recommendation"],
+        properties: {
+          title: { type: "string" },
+          category: { type: "string", enum: ["security", "performance", "maintainability", "reliability", "prompt-hygiene"] },
+          severity: { type: "string", enum: ["critical", "high", "medium", "low", "info"] },
+          line: { type: ["integer", "null"] },
+          explanation: { type: "string" },
+          evidence: { type: "string" },
+          recommendation: { type: "string" }
+        }
+      }
+    }
+  }
+} as const;
 
 const PROVIDER_ENDPOINTS: Record<Exclude<ByokProvider, "anthropic" | "google">, string> = {
   groq: "https://api.groq.com/openai/v1/chat/completions",
@@ -123,7 +188,7 @@ function maskSecrets(text: string, ownKey: string): string {   let masked = ownK
         },
         body: JSON.stringify({
           model,
-          max_tokens: 1500,
+          max_tokens: 2500,
           temperature: 0.1,
           system,
           messages: [{ role: "user", content: user }]
@@ -141,7 +206,7 @@ function maskSecrets(text: string, ownKey: string): string {   let masked = ownK
             contents: [{ role: "user", parts: [{ text: user }] }],
             generationConfig: {
               temperature: 0.1,
-              maxOutputTokens: 1500,
+              maxOutputTokens: 2500,
               responseMimeType: "application/json"
             }
           })
@@ -155,8 +220,23 @@ function maskSecrets(text: string, ownKey: string): string {   let masked = ownK
         body: JSON.stringify({
           model,
           temperature: 0.1,
-          max_tokens: 1500,
-          ...(provider === "openrouter" ? {} : { response_format: { type: "json_object" } }),
+          ...(provider === "groq"
+            ? {
+                max_completion_tokens: 4000,
+                ...(model.startsWith("openai/gpt-oss")
+                  ? {
+                      reasoning_effort: "low",
+                      response_format: {
+                        type: "json_schema",
+                        json_schema: { name: "promptguard_findings", strict: true, schema: FINDINGS_JSON_SCHEMA }
+                      }
+                    }
+                  : { response_format: { type: "json_object" } })
+              }
+            : {
+                max_tokens: 2500,
+                ...(provider === "openrouter" ? {} : { response_format: { type: "json_object" } })
+              }),
           messages: [
             { role: "system", content: system },
             { role: "user", content: user }
@@ -185,8 +265,22 @@ function maskSecrets(text: string, ownKey: string): string {   let masked = ownK
       const choices = Array.isArray(data?.choices) ? data.choices : [];
       text = cleanText(asRecord(asRecord(choices[0])?.message)?.content, 30000);
     }
-    if (!text) throw new Error("The AI provider returned an empty response.");
+    if (!text) throw new ProviderError({ code: "invalid_json", message: "The AI provider returned an empty response.", provider, model });
     return parseAiFindings(text);
+  } catch (error) {
+    if (error instanceof ProviderError) throw error;
+    if (error instanceof DOMException && error.name === "AbortError") {
+      throw new ProviderError({ code: "timeout", message: "The AI provider timed out.", provider, model });
+    }
+    if (error instanceof TypeError) {
+      throw new ProviderError({ code: "network", message: error.message, provider, model });
+    }
+    throw new ProviderError({
+      code: "unknown",
+      message: error instanceof Error ? error.message : "Unexpected provider error.",
+      provider,
+      model
+    });
   } finally {
     window.clearTimeout(timer);
   }
