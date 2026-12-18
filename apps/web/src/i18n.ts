@@ -361,3 +361,27 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
     }
   }
 };
+
+
+export const STATIC_DEMO_NOTICE: Record<Lang, { title: string; body: string; repo: string }> = {
+  "pt-BR": {
+    title: "Demo pública no navegador (custo zero)",
+    body: "O motor determinístico roda 100% neste navegador, sem chave e sem enviar seu conteúdo a nenhum servidor. BYOK é opcional: sua chave fica só em memória, nunca é salva, e a chamada vai direto do navegador ao provedor escolhido. IA do servidor, histórico, cache, quota e banco de dados exigem o back-end do repositório rodando à parte — por isso o modo IA do servidor e o histórico ficam desativados aqui.",
+    repo: "Ver o repositório e como rodar o back-end"
+  },
+  en: {
+    title: "Public in-browser demo (zero cost)",
+    body: "The deterministic engine runs 100% in this browser, with no key and without sending your content to any server. BYOK is optional: your key stays in memory only, is never saved, and the call goes straight from your browser to the chosen provider. Server AI, history, cache, quota and the database require the repository back-end running separately — so server-AI mode and history are disabled here.",
+    repo: "See the repository and how to run the back-end"
+  },
+  es: {
+    title: "Demo pública en el navegador (costo cero)",
+    body: "El motor determinista funciona 100% en este navegador, sin clave y sin enviar tu contenido a ningún servidor. BYOK es opcional: tu clave queda solo en memoria, nunca se guarda, y la llamada va directo del navegador al proveedor elegido. La IA del servidor, el historial, la caché, la cuota y la base de datos exigen el back-end del repositorio ejecutándose por separado; por eso el modo IA del servidor y el historial están desactivados aquí.",
+    repo: "Ver el repositorio y cómo ejecutar el back-end"
+  },
+  fr: {
+    title: "Démo publique dans le navigateur (coût zéro)",
+    body: "Le moteur déterministe tourne à 100 % dans ce navigateur, sans clé et sans envoyer votre contenu à aucun serveur. BYOK est optionnel : votre clé reste uniquement en mémoire, n'est jamais enregistrée, et l'appel va directement du navigateur au fournisseur choisi. L'IA du serveur, l'historique, le cache, le quota et la base de données exigent le back-end du dépôt exécuté séparément ; le mode IA du serveur et l'historique sont donc désactivés ici.",
+    repo: "Voir le dépôt et comment exécuter le back-end"
+  }
+};
