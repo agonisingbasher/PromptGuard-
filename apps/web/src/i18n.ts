@@ -177,7 +177,7 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
       unknown: "O provedor retornou um erro inesperado. Tente novamente ou use o motor determinístico."
     },
     inputTypes: {
-      code: "Código JS/TS",
+      code: "Código",
       sql: "SQL",
       dockerfile: "Dockerfile",
       prompt: "Prompt / AGENTS.md"
@@ -294,7 +294,7 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
       unknown: "The provider returned an unexpected error. Try again or use the deterministic engine."
     },
     inputTypes: {
-      code: "JS/TS Code",
+      code: "Code",
       sql: "SQL",
       dockerfile: "Dockerfile",
       prompt: "Prompt / AGENTS.md"
@@ -411,7 +411,7 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
       unknown: "El proveedor devolvió un error inesperado. Inténtalo de nuevo o usa el motor determinista."
     },
     inputTypes: {
-      code: "Código JS/TS",
+      code: "Código",
       sql: "SQL",
       dockerfile: "Dockerfile",
       prompt: "Prompt / AGENTS.md"
@@ -528,7 +528,7 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
       unknown: "Le fournisseur a renvoyé une erreur inattendue. Réessayez ou utilisez le moteur déterministe."
     },
     inputTypes: {
-      code: "Code JS/TS",
+      code: "Code",
       sql: "SQL",
       dockerfile: "Dockerfile",
       prompt: "Prompt / AGENTS.md"

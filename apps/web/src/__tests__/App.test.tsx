@@ -77,7 +77,7 @@ describe("PromptGuard Web App", () => {
     });
 
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "Código JS/TS" }));
+    fireEvent.click(screen.getByRole("button", { name: "JavaScript / TypeScript" }));
     fireEvent.click(screen.getByRole("button", { name: "Analisar" }));
 
     await waitFor(() => {
@@ -123,7 +123,7 @@ describe("PromptGuard Web App", () => {
     });
 
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "Código JS/TS" }));
+    fireEvent.click(screen.getByRole("button", { name: "JavaScript / TypeScript" }));
     fireEvent.click(screen.getByLabelText(/IA do servidor/i));
     fireEvent.click(screen.getByLabelText(/Entendo que o conteúdo mascarado/i));
     fireEvent.click(screen.getByRole("button", { name: "Analisar" }));

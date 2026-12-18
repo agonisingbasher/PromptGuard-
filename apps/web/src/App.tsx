@@ -275,7 +275,7 @@ export function App() {
                   onClick={() => handleApplyExample(sample.id)}
                   className="pg-input"
                 >
-                  {sample.id === "code" || sample.inputType !== "code" ? t.inputTypes[sample.inputType] : CODE_LANGUAGES.find(([id]) => id === sample.language)?.[1]}
+                  {sample.id === "code" ? "JavaScript / TypeScript" : sample.inputType !== "code" ? t.inputTypes[sample.inputType] : CODE_LANGUAGES.find(([id]) => id === sample.language)?.[1]}
                 </button>
               ))}
             </div>
