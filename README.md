@@ -4,7 +4,7 @@ Analisador híbrido de código JS/TS/SQL, `Dockerfile` e prompts (`AGENTS.md` / 
 
 ## Demo pública (GitHub Pages, custo zero)
 
-**[Abrir o PromptGuard no navegador](https://agonisingbasher.github.io/PromptGuard-/)** — o motor determinístico roda 100% no navegador, sem chave e sem enviar seu conteúdo a nenhum servidor. BYOK é opcional: a chave fica só em memória, nunca é salva, o conteúdo é mascarado e a chamada vai direto do navegador ao provedor escolhido. IA do servidor, histórico, cache, quota e banco de dados exigem o back-end deste repositório rodando à parte (Docker Compose abaixo); na página estática, o modo IA do servidor e o histórico ficam desativados.  
+**[Abrir o PromptGuard no navegador](https://agonisingbasher.github.io/PromptGuard-/)** — o motor determinístico roda 100% no navegador, sem chave e sem enviar seu conteúdo a nenhum servidor. BYOK é opcional: a chave fica só em memória, nunca é salva, o conteúdo é mascarado e a chamada vai direto do navegador ao provedor escolhido. IA do servidor, histórico, cache, quota e banco de dados exigem o back-end deste repositório rodando à parte (Docker Compose abaixo); na página estática, o modo IA do servidor e o histórico ficam desativados. **Groq:** os padrões antigos `llama-3.3-70b-versatile` (BYOK) e `llama-3.1-8b-instant` (servidor) foram descontinuados pelo Groq em 2026-08-16 — essa era a causa da falha, não CORS. O BYOK agora usa `openai/gpt-oss-120b` (alternativa leve: `openai/gpt-oss-20b`) e o servidor usa `openai/gpt-oss-20b`, ambos com JSON Schema estrito e erros localizados nos quatro idiomas. A chave BYOK nunca é salva.  
 
 ## Arquitetura do Monorepo
 
