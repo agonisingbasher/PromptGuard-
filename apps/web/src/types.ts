@@ -62,6 +62,19 @@ export interface TokenEstimate {
   limitations: string;
 }
 
+export type ProviderErrorCode =
+  | "auth"
+  | "model_access"
+  | "model_not_found"
+  | "rate_limit"
+  | "bad_request"
+  | "provider_unavailable"
+  | "network"
+  | "timeout"
+  | "invalid_json"
+  | "validation_failed"
+  | "unknown";
+
 export interface AiQuotaInfoDto {
   limit: number;
   remaining: number;
