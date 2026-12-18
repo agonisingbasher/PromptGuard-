@@ -2,6 +2,10 @@
 
 Analisador híbrido de código JS/TS/SQL, `Dockerfile` e prompts (`AGENTS.md` / system prompts) com motor determinístico puro, cache por hash SHA-256, quota diária de IA por IP, fallback automático e modo BYOK sem persistência de chaves.
 
+## Demo pública (GitHub Pages, custo zero)
+
+**[Abrir o PromptGuard no navegador](https://agonisingbasher.github.io/PromptGuard-/)** — o motor determinístico roda 100% no navegador, sem chave e sem enviar seu conteúdo a nenhum servidor. BYOK é opcional: a chave fica só em memória, nunca é salva, o conteúdo é mascarado e a chamada vai direto do navegador ao provedor escolhido. IA do servidor, histórico, cache, quota e banco de dados exigem o back-end deste repositório rodando à parte (Docker Compose abaixo); na página estática, o modo IA do servidor e o histórico ficam desativados.  
+
 ## Arquitetura do Monorepo
 
 - `packages/shared`: contratos TypeScript compartilhados.
