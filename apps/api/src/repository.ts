@@ -1,10 +1,14 @@
 import type { Pool, PoolClient } from "pg";
 import type {
+  AiStatus,
   AnalysisEngineResult,
   AnalysisHistoryItemDto,
+  AnalysisMode,
   AnalysisResponseDto,
+  FallbackReason,
   Finding,
   FindingCategory,
+  FindingSource,
   InputType,
   PaginatedHistoryResponseDto,
   Severity
@@ -27,6 +31,12 @@ interface AnalysisRow {
   info_count: number;
   engine_version: string;
   cache_hit: boolean;
+  mode: AnalysisMode;
+  ai_status: AiStatus;
+  fallback_reason: FallbackReason;
+  ai_provider: string | null;
+  ai_model: string | null;
+  prompt_version: string | null;
   created_at: Date;
 }
 
@@ -42,6 +52,17 @@ interface FindingRow {
   recommendation: string;
   suggested_diff: string | null;
   no_diff_reason: string | null;
+  source: FindingSource;
+}
+
+export interface SaveAnalysisMeta {
+  mode: AnalysisMode;
+  aiStatus: AiStatus;
+  fallbackReason: FallbackReason;
+  aiProvider: string | null;
+  aiModel: string | null;
+  promptVersion: string | null;
+  shouldCache: boolean;
 }
 
 function mapFindingRow(row: FindingRow): Finding {
@@ -56,7 +77,8 @@ function mapFindingRow(row: FindingRow): Finding {
     explanation: row.explanation,
     recommendation: row.recommendation,
     suggestedDiff: row.suggested_diff,
-    noDiffReason: row.no_diff_reason
+    noDiffReason: row.no_diff_reason,
+    source: row.source ?? "deterministic"
   };
 }
 
@@ -88,6 +110,12 @@ function mapAnalysisRow(
     },
     engineVersion: row.engine_version,
     cacheHit: cacheHitOverride ?? row.cache_hit,
+    mode: row.mode ?? "deterministic",
+    aiStatus: cacheHitOverride ? "cached" : (row.ai_status ?? "not_requested"),
+    fallbackReason: row.fallback_reason ?? null,
+    aiProvider: row.ai_provider ?? null,
+    aiModel: row.ai_model ?? null,
+    promptVersion: row.prompt_version ?? null,
     createdAt: row.created_at.toISOString(),
     findings
   };
@@ -127,14 +155,16 @@ export class AnalysisRepository {
 
     return {
       ...analysis,
-      cacheHit: true
+      cacheHit: true,
+      aiStatus: "cached"
     };
   }
 
   async saveAnalysisWithFindings(
     contentHash: string,
     contentPreview: string,
-    result: AnalysisEngineResult
+    result: AnalysisEngineResult,
+    meta: SaveAnalysisMeta
   ): Promise<AnalysisResponseDto> {
     const client: PoolClient = await this.pool.connect();
     try {
@@ -156,8 +186,14 @@ export class AnalysisRepository {
           low_count,
           info_count,
           engine_version,
-          cache_hit
-        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
+          cache_hit,
+          mode,
+          ai_status,
+          fallback_reason,
+          ai_provider,
+          ai_model,
+          prompt_version
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
         RETURNING *`,
         [
           contentHash,
@@ -174,7 +210,13 @@ export class AnalysisRepository {
           result.counts.low,
           result.counts.info,
           result.engineVersion,
-          false
+          false,
+          meta.mode,
+          meta.aiStatus,
+          meta.fallbackReason,
+          meta.aiProvider,
+          meta.aiModel,
+          meta.promptVersion
         ]
       );
 
@@ -197,8 +239,9 @@ export class AnalysisRepository {
             explanation,
             recommendation,
             suggested_diff,
-            no_diff_reason
-          ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+            no_diff_reason,
+            source
+          ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
           [
             analysisRow.id,
             finding.ruleId,
@@ -211,26 +254,29 @@ export class AnalysisRepository {
             finding.explanation,
             finding.recommendation,
             finding.suggestedDiff,
-            finding.noDiffReason
+            finding.noDiffReason,
+            finding.source ?? "deterministic"
           ]
         );
       }
 
-      await client.query(
-        `INSERT INTO analysis_cache (
-          content_hash,
-          analysis_id,
-          engine_version,
-          input_type,
-          hit_count
-        ) VALUES ($1,$2,$3,$4,0)
-        ON CONFLICT (content_hash) DO UPDATE SET
-          analysis_id = EXCLUDED.analysis_id,
-          engine_version = EXCLUDED.engine_version,
-          input_type = EXCLUDED.input_type,
-          updated_at = NOW()`,
-        [contentHash, analysisRow.id, result.engineVersion, result.inputType]
-      );
+      if (meta.shouldCache) {
+        await client.query(
+          `INSERT INTO analysis_cache (
+            content_hash,
+            analysis_id,
+            engine_version,
+            input_type,
+            hit_count
+          ) VALUES ($1,$2,$3,$4,0)
+          ON CONFLICT (content_hash) DO UPDATE SET
+            analysis_id = EXCLUDED.analysis_id,
+            engine_version = EXCLUDED.engine_version,
+            input_type = EXCLUDED.input_type,
+            updated_at = NOW()`,
+          [contentHash, analysisRow.id, result.engineVersion, result.inputType]
+        );
+      }
 
       await client.query("COMMIT");
 
@@ -257,7 +303,7 @@ export class AnalysisRepository {
     }
 
     const findingsRes = await this.pool.query<FindingRow>(
-      `SELECT rule_id, title, category, severity, line, col, evidence, explanation, recommendation, suggested_diff, no_diff_reason
+      `SELECT rule_id, title, category, severity, line, col, evidence, explanation, recommendation, suggested_diff, no_diff_reason, source
        FROM findings
        WHERE analysis_id = $1
        ORDER BY
@@ -326,6 +372,11 @@ export class AnalysisRepository {
       },
       engineVersion: row.engine_version,
       cacheHit: row.cache_hit,
+      mode: row.mode ?? "deterministic",
+      aiStatus: row.ai_status ?? "not_requested",
+      fallbackReason: row.fallback_reason ?? null,
+      aiProvider: row.ai_provider ?? null,
+      aiModel: row.ai_model ?? null,
       createdAt: row.created_at.toISOString()
     }));
 

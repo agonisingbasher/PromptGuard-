@@ -14,7 +14,7 @@ COPY packages/shared ./packages/shared
 COPY packages/engine ./packages/engine
 COPY apps/api ./apps/api
 
-RUN npm run build
+RUN npm run pretypecheck && npm run build -w @promptguard/api
 
 FROM node:20.18.0-alpine3.20 AS runtime
 

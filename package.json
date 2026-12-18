@@ -1,6 +1,6 @@
 {
   "name": "promptguard-monorepo",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -12,11 +12,13 @@
     "npm": ">=10.0.0"
   },
   "scripts": {
-    "build": "npm run build -w @promptguard/shared && npm run build -w @promptguard/engine && npm run build -w @promptguard/api",
     "pretypecheck": "npm run build -w @promptguard/shared && npm run build -w @promptguard/engine",
-    "typecheck": "npm run typecheck -w @promptguard/shared && npm run typecheck -w @promptguard/engine && npm run typecheck -w @promptguard/api",
-    "test": "npm run test -w @promptguard/engine",
+    "pretest": "npm run pretypecheck",
+    "build": "npm run build -w @promptguard/shared && npm run build -w @promptguard/engine && npm run build -w @promptguard/api && npm run build -w @promptguard/web",
+    "typecheck": "npm run typecheck -w @promptguard/shared && npm run typecheck -w @promptguard/engine && npm run typecheck -w @promptguard/api && npm run typecheck -w @promptguard/web",
+    "test": "npm run test -w @promptguard/engine && npm run test -w @promptguard/api && npm run test -w @promptguard/web",
     "dev:api": "npm run dev -w @promptguard/api",
+    "dev:web": "npm run dev -w @promptguard/web",
     "start:api": "npm run start -w @promptguard/api",
     "clean": "rm -rf packages/*/dist apps/*/dist"
   },

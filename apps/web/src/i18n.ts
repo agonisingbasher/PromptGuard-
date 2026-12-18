@@ -1,0 +1,363 @@
+import type { FallbackReason, InputType, Lang, Severity } from "./types";
+
+export interface UiDictionary {
+  appTitle: string;
+  appSubtitle: string;
+  languageLabel: string;
+  examplesHeading: string;
+  inputTypeLabel: string;
+  languageFieldLabel: string;
+  editorLabel: string;
+  editorPlaceholder: string;
+  modeHeading: string;
+  modeDeterministic: string;
+  modeServerAi: string;
+  modeByok: string;
+  byokProviderLabel: string;
+  byokKeyLabel: string;
+  byokKeyPlaceholder: string;
+  byokModelLabel: string;
+  byokNotice: string;
+  consentLabel: string;
+  consentRequiredError: string;
+  analyzeButton: string;
+  analyzingButton: string;
+  clearButton: string;
+  copyReportButton: string;
+  downloadReportButton: string;
+  copiedFeedback: string;
+  emptyContentError: string;
+  genericError: string;
+  resultHeading: string;
+  scoreLabel: string;
+  tokensLabel: string;
+  cacheHitBadge: string;
+  aiCompletedBadge: string;
+  fallbackBadge: string;
+  quotaLabel: string;
+  findingsHeading: string;
+  noFindings: string;
+  evidenceLabel: string;
+  explanationLabel: string;
+  recommendationLabel: string;
+  suggestedDiffLabel: string;
+  noDiffReasonLabel: string;
+  sourceLabel: string;
+  sourceDeterministic: string;
+  sourceAi: string;
+  sourceMerged: string;
+  historyHeading: string;
+  historyEmpty: string;
+  historyRefresh: string;
+  openHistoryItem: string;
+  inputTypes: Record<InputType, string>;
+  severities: Record<Severity, string>;
+  fallbackReasons: Record<Exclude<FallbackReason, null>, string>;
+}
+
+export const TRANSLATIONS: Record<Lang, UiDictionary> = {
+  "pt-BR": {
+    appTitle: "PromptGuard",
+    appSubtitle: "Analisador híbrido de código JS/TS/SQL, Dockerfile e prompts com motor determinístico e IA opcional.",
+    languageLabel: "Idioma da interface",
+    examplesHeading: "Exemplos prontos (1 clique)",
+    inputTypeLabel: "Tipo de entrada",
+    languageFieldLabel: "Linguagem / formato",
+    editorLabel: "Conteúdo para análise",
+    editorPlaceholder: "Cole aqui seu código, SQL, Dockerfile ou system prompt...",
+    modeHeading: "Modo de análise",
+    modeDeterministic: "Somente determinístico (custo zero, sem envio externo)",
+    modeServerAi: "IA do servidor (Groq, quota diária por IP)",
+    modeByok: "BYOK (sua chave, usada apenas nesta requisição)",
+    byokProviderLabel: "Provedor BYOK",
+    byokKeyLabel: "Chave de API (não será salva)",
+    byokKeyPlaceholder: "Cole sua chave apenas para esta requisição",
+    byokModelLabel: "Modelo (opcional)",
+    byokNotice: "Privacidade: a chave BYOK é enviada somente no header x-byok-key desta requisição. Nunca é salva em localStorage, sessionStorage, URL, banco, cache ou histórico.",
+    consentLabel: "Entendo que o conteúdo mascarado será enviado ao provedor externo de IA selecionado.",
+    consentRequiredError: "Confirme o consentimento antes de enviar conteúdo para um provedor externo de IA.",
+    analyzeButton: "Analisar",
+    analyzingButton: "Analisando...",
+    clearButton: "Limpar",
+    copyReportButton: "Copiar relatório JSON",
+    downloadReportButton: "Baixar relatório JSON",
+    copiedFeedback: "Relatório copiado.",
+    emptyContentError: "Insira ou selecione um conteúdo para analisar.",
+    genericError: "Não foi possível concluir a análise. Verifique se a API está acessível.",
+    resultHeading: "Resultado da análise",
+    scoreLabel: "Score",
+    tokensLabel: "Estimativa de tokens",
+    cacheHitBadge: "Cache hit (sem consumir quota de IA)",
+    aiCompletedBadge: "Análise híbrida com IA concluída",
+    fallbackBadge: "Fallback determinístico ativo",
+    quotaLabel: "Quota de IA restante",
+    findingsHeading: "Achados",
+    noFindings: "Nenhum achado detectado pelas regras aplicadas.",
+    evidenceLabel: "Evidência",
+    explanationLabel: "Risco",
+    recommendationLabel: "Recomendação",
+    suggestedDiffLabel: "Diff sugerido",
+    noDiffReasonLabel: "Sem diff automático",
+    sourceLabel: "Origem",
+    sourceDeterministic: "Determinístico",
+    sourceAi: "IA",
+    sourceMerged: "Mesclado",
+    historyHeading: "Histórico recente",
+    historyEmpty: "Nenhuma análise registrada ainda.",
+    historyRefresh: "Atualizar",
+    openHistoryItem: "Abrir",
+    inputTypes: {
+      code: "Código JS/TS",
+      sql: "SQL",
+      dockerfile: "Dockerfile",
+      prompt: "Prompt / AGENTS.md"
+    },
+    severities: {
+      critical: "Crítica",
+      high: "Alta",
+      medium: "Média",
+      low: "Baixa",
+      info: "Info"
+    },
+    fallbackReasons: {
+      ai_disabled_no_key: "IA do servidor desabilitada (sem chave configurada). Relatório determinístico completo entregue.",
+      quota_exceeded: "Quota diária de IA por IP esgotada. Relatório determinístico completo entregue.",
+      provider_rate_limited: "Provedor de IA limitou requisições (429). Relatório determinístico completo entregue.",
+      provider_timeout: "Tempo limite do provedor de IA excedido. Relatório determinístico completo entregue.",
+      provider_error: "Erro ao comunicar com o provedor de IA. Relatório determinístico completo entregue.",
+      invalid_ai_json: "A resposta da IA não veio em JSON válido. Relatório determinístico completo entregue.",
+      validation_failed: "A resposta da IA não passou na validação de segurança. Relatório determinístico completo entregue.",
+      byok_invalid_endpoint: "Endpoint local BYOK recusado pela política de segurança/SSRF. Relatório determinístico completo entregue.",
+      byok_missing_key: "Chave BYOK não informada para o provedor selecionado. Relatório determinístico completo entregue.",
+      redis_unavailable: "Serviço de quota temporariamente indisponível. Relatório determinístico completo entregue."
+    }
+  },
+  "en": {
+    appTitle: "PromptGuard",
+    appSubtitle: "Hybrid analyzer for JS/TS/SQL code, Dockerfiles, and prompts with a deterministic engine and optional AI.",
+    languageLabel: "Interface language",
+    examplesHeading: "Quick examples (1 click)",
+    inputTypeLabel: "Input type",
+    languageFieldLabel: "Language / format",
+    editorLabel: "Content to analyze",
+    editorPlaceholder: "Paste your code, SQL, Dockerfile, or system prompt here...",
+    modeHeading: "Analysis mode",
+    modeDeterministic: "Deterministic only (zero cost, no external call)",
+    modeServerAi: "Server AI (Groq, daily IP quota)",
+    modeByok: "BYOK (your key, used for this request only)",
+    byokProviderLabel: "BYOK provider",
+    byokKeyLabel: "API key (never stored)",
+    byokKeyPlaceholder: "Paste your key for this request only",
+    byokModelLabel: "Model (optional)",
+    byokNotice: "Privacy: your BYOK key is sent only in the x-byok-key header for this request. It is never stored in localStorage, sessionStorage, URL, database, cache, or history.",
+    consentLabel: "I understand that masked content will be sent to the selected external AI provider.",
+    consentRequiredError: "Please confirm consent before sending content to an external AI provider.",
+    analyzeButton: "Analyze",
+    analyzingButton: "Analyzing...",
+    clearButton: "Clear",
+    copyReportButton: "Copy JSON report",
+    downloadReportButton: "Download JSON report",
+    copiedFeedback: "Report copied.",
+    emptyContentError: "Enter or select content to analyze.",
+    genericError: "Could not complete the analysis. Check if the API is reachable.",
+    resultHeading: "Analysis result",
+    scoreLabel: "Score",
+    tokensLabel: "Token estimate",
+    cacheHitBadge: "Cache hit (did not consume AI quota)",
+    aiCompletedBadge: "Hybrid AI analysis completed",
+    fallbackBadge: "Deterministic fallback active",
+    quotaLabel: "Remaining AI quota",
+    findingsHeading: "Findings",
+    noFindings: "No findings detected by the applied rules.",
+    evidenceLabel: "Evidence",
+    explanationLabel: "Risk",
+    recommendationLabel: "Recommendation",
+    suggestedDiffLabel: "Suggested diff",
+    noDiffReasonLabel: "No automatic diff",
+    sourceLabel: "Source",
+    sourceDeterministic: "Deterministic",
+    sourceAi: "AI",
+    sourceMerged: "Merged",
+    historyHeading: "Recent history",
+    historyEmpty: "No analyses recorded yet.",
+    historyRefresh: "Refresh",
+    openHistoryItem: "Open",
+    inputTypes: {
+      code: "JS/TS Code",
+      sql: "SQL",
+      dockerfile: "Dockerfile",
+      prompt: "Prompt / AGENTS.md"
+    },
+    severities: {
+      critical: "Critical",
+      high: "High",
+      medium: "Medium",
+      low: "Low",
+      info: "Info"
+    },
+    fallbackReasons: {
+      ai_disabled_no_key: "Server AI is disabled (no key configured). Full deterministic report delivered.",
+      quota_exceeded: "Daily AI quota per IP exceeded. Full deterministic report delivered.",
+      provider_rate_limited: "AI provider rate limited the request (429). Full deterministic report delivered.",
+      provider_timeout: "AI provider request timed out. Full deterministic report delivered.",
+      provider_error: "Error communicating with the AI provider. Full deterministic report delivered.",
+      invalid_ai_json: "AI response was not valid JSON. Full deterministic report delivered.",
+      validation_failed: "AI response failed strict security validation. Full deterministic report delivered.",
+      byok_invalid_endpoint: "Local BYOK endpoint rejected by security/SSRF policy. Full deterministic report delivered.",
+      byok_missing_key: "BYOK key missing for the selected provider. Full deterministic report delivered.",
+      redis_unavailable: "Quota service temporarily unavailable. Full deterministic report delivered."
+    }
+  },
+  "es": {
+    appTitle: "PromptGuard",
+    appSubtitle: "Analizador híbrido de código JS/TS/SQL, Dockerfile y prompts con motor determinístico e IA opcional.",
+    languageLabel: "Idioma de la interfaz",
+    examplesHeading: "Ejemplos rápidos (1 clic)",
+    inputTypeLabel: "Tipo de entrada",
+    languageFieldLabel: "Lenguaje / formato",
+    editorLabel: "Contenido para analizar",
+    editorPlaceholder: "Pega aquí tu código, SQL, Dockerfile o system prompt...",
+    modeHeading: "Modo de análisis",
+    modeDeterministic: "Solo determinístico (costo cero, sin envío externo)",
+    modeServerAi: "IA del servidor (Groq, cuota diaria por IP)",
+    modeByok: "BYOK (tu clave, usada solo en esta solicitud)",
+    byokProviderLabel: "Proveedor BYOK",
+    byokKeyLabel: "Clave de API (no se guarda)",
+    byokKeyPlaceholder: "Pega tu clave solo para esta solicitud",
+    byokModelLabel: "Modelo (opcional)",
+    byokNotice: "Privacidad: la clave BYOK se envía solo en el header x-byok-key de esta solicitud. Nunca se guarda en localStorage, sessionStorage, URL, base de datos, caché ni historial.",
+    consentLabel: "Entiendo que el contenido enmascarado se enviará al proveedor externo de IA seleccionado.",
+    consentRequiredError: "Confirma el consentimiento antes de enviar contenido a un proveedor externo de IA.",
+    analyzeButton: "Analizar",
+    analyzingButton: "Analizando...",
+    clearButton: "Limpiar",
+    copyReportButton: "Copiar informe JSON",
+    downloadReportButton: "Descargar informe JSON",
+    copiedFeedback: "Informe copiado.",
+    emptyContentError: "Ingresa o selecciona contenido para analizar.",
+    genericError: "No se pudo completar el análisis. Verifica si la API está disponible.",
+    resultHeading: "Resultado del análisis",
+    scoreLabel: "Puntuación",
+    tokensLabel: "Estimación de tokens",
+    cacheHitBadge: "Cache hit (no consumió cuota de IA)",
+    aiCompletedBadge: "Análisis híbrido con IA completado",
+    fallbackBadge: "Fallback determinístico activo",
+    quotaLabel: "Cuota de IA restante",
+    findingsHeading: "Hallazgos",
+    noFindings: "No se detectaron hallazgos con las reglas aplicadas.",
+    evidenceLabel: "Evidencia",
+    explanationLabel: "Riesgo",
+    recommendationLabel: "Recomendación",
+    suggestedDiffLabel: "Diff sugerido",
+    noDiffReasonLabel: "Sin diff automático",
+    sourceLabel: "Origen",
+    sourceDeterministic: "Determinístico",
+    sourceAi: "IA",
+    sourceMerged: "Fusionado",
+    historyHeading: "Historial reciente",
+    historyEmpty: "Aún no hay análisis registrados.",
+    historyRefresh: "Actualizar",
+    openHistoryItem: "Abrir",
+    inputTypes: {
+      code: "Código JS/TS",
+      sql: "SQL",
+      dockerfile: "Dockerfile",
+      prompt: "Prompt / AGENTS.md"
+    },
+    severities: {
+      critical: "Crítica",
+      high: "Alta",
+      medium: "Media",
+      low: "Baja",
+      info: "Info"
+    },
+    fallbackReasons: {
+      ai_disabled_no_key: "IA del servidor deshabilitada (sin clave). Se entregó el informe determinístico completo.",
+      quota_exceeded: "Cuota diaria de IA por IP agotada. Se entregó el informe determinístico completo.",
+      provider_rate_limited: "El proveedor de IA limitó solicitudes (429). Se entregó el informe determinístico completo.",
+      provider_timeout: "Tiempo de espera del proveedor de IA agotado. Se entregó el informe determinístico completo.",
+      provider_error: "Error al comunicarse con el proveedor de IA. Se entregó el informe determinístico completo.",
+      invalid_ai_json: "La respuesta de la IA no fue JSON válido. Se entregó el informe determinístico completo.",
+      validation_failed: "La respuesta de la IA no superó la validación de seguridad. Se entregó el informe determinístico completo.",
+      byok_invalid_endpoint: "Endpoint local BYOK rechazado por la política SSRF. Se entregó el informe determinístico completo.",
+      byok_missing_key: "Falta la clave BYOK para el proveedor seleccionado. Se entregó el informe determinístico completo.",
+      redis_unavailable: "Servicio de cuotas no disponible temporalmente. Se entregó el informe determinístico completo."
+    }
+  },
+  "fr": {
+    appTitle: "PromptGuard",
+    appSubtitle: "Analyseur hybride de code JS/TS/SQL, Dockerfile et prompts avec moteur déterministe et IA optionnelle.",
+    languageLabel: "Langue de l'interface",
+    examplesHeading: "Exemples rapides (1 clic)",
+    inputTypeLabel: "Type d'entrée",
+    languageFieldLabel: "Langage / format",
+    editorLabel: "Contenu à analyser",
+    editorPlaceholder: "Collez ici votre code, SQL, Dockerfile ou system prompt...",
+    modeHeading: "Mode d'analyse",
+    modeDeterministic: "Déterministe uniquement (coût zéro, aucun envoi externe)",
+    modeServerAi: "IA du serveur (Groq, quota quotidien par IP)",
+    modeByok: "BYOK (votre clé, utilisée uniquement pour cette requête)",
+    byokProviderLabel: "Fournisseur BYOK",
+    byokKeyLabel: "Clé API (jamais sauvegardée)",
+    byokKeyPlaceholder: "Collez votre clé uniquement pour cette requête",
+    byokModelLabel: "Modèle (optionnel)",
+    byokNotice: "Confidentialité : la clé BYOK est envoyée uniquement dans l'en-tête x-byok-key de cette requête. Elle n'est jamais enregistrée dans localStorage, sessionStorage, URL, base, cache ou historique.",
+    consentLabel: "Je comprends que le contenu masqué sera envoyé au fournisseur d'IA externe sélectionné.",
+    consentRequiredError: "Veuillez confirmer votre consentement avant d'envoyer du contenu à un fournisseur externe.",
+    analyzeButton: "Analyser",
+    analyzingButton: "Analyse en cours...",
+    clearButton: "Effacer",
+    copyReportButton: "Copier le rapport JSON",
+    downloadReportButton: "Télécharger le rapport JSON",
+    copiedFeedback: "Rapport copié.",
+    emptyContentError: "Saisissez ou sélectionnez un contenu à analyser.",
+    genericError: "Impossible de terminer l'analyse. Vérifiez que l'API est accessible.",
+    resultHeading: "Résultat de l'analyse",
+    scoreLabel: "Score",
+    tokensLabel: "Estimation de tokens",
+    cacheHitBadge: "Cache hit (quota IA non consommé)",
+    aiCompletedBadge: "Analyse hybride avec IA terminée",
+    fallbackBadge: "Fallback déterministe actif",
+    quotaLabel: "Quota IA restant",
+    findingsHeading: "Constats",
+    noFindings: "Aucun constat détecté par les règles appliquées.",
+    evidenceLabel: "Preuve",
+    explanationLabel: "Risque",
+    recommendationLabel: "Recommandation",
+    suggestedDiffLabel: "Diff suggéré",
+    noDiffReasonLabel: "Pas de diff automatique",
+    sourceLabel: "Source",
+    sourceDeterministic: "Déterministe",
+    sourceAi: "IA",
+    sourceMerged: "Fusionné",
+    historyHeading: "Historique récent",
+    historyEmpty: "Aucune analyse enregistrée pour le moment.",
+    historyRefresh: "Actualiser",
+    openHistoryItem: "Ouvrir",
+    inputTypes: {
+      code: "Code JS/TS",
+      sql: "SQL",
+      dockerfile: "Dockerfile",
+      prompt: "Prompt / AGENTS.md"
+    },
+    severities: {
+      critical: "Critique",
+      high: "Élevée",
+      medium: "Moyenne",
+      low: "Faible",
+      info: "Info"
+    },
+    fallbackReasons: {
+      ai_disabled_no_key: "IA du serveur désactivée (aucune clé). Rapport déterministe complet fourni.",
+      quota_exceeded: "Quota quotidien d'IA par IP atteint. Rapport déterministe complet fourni.",
+      provider_rate_limited: "Le fournisseur d'IA a limité la requête (429). Rapport déterministe complet fourni.",
+      provider_timeout: "Délai d'attente du fournisseur d'IA dépassé. Rapport déterministe complet fourni.",
+      provider_error: "Erreur de communication avec le fournisseur d'IA. Rapport déterministe complet fourni.",
+      invalid_ai_json: "La réponse de l'IA n'est pas un JSON valide. Rapport déterministe complet fourni.",
+      validation_failed: "La réponse de l'IA a échoué à la validation de sécurité. Rapport déterministe complet fourni.",
+      byok_invalid_endpoint: "Endpoint local BYOK refusé par la politique SSRF. Rapport déterministe complet fourni.",
+      byok_missing_key: "Clé BYOK manquante pour le fournisseur sélectionné. Rapport déterministe complet fourni.",
+      redis_unavailable: "Service de quota temporairement indisponible. Rapport déterministe complet fourni."
+    }
+  }
+};

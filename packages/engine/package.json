@@ -17,7 +17,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@promptguard/shared": "0.1.0"
+    "@promptguard/shared": "0.2.0"
   },
   "devDependencies": {
     "@types/node": "^22.7.5",
