@@ -1,7 +1,7 @@
 import type { ByokProvider, FallbackReason, Finding } from "@promptguard/shared";
 import { providerUrl } from "../ssrf.js";
 import { AI_SYSTEM_PROMPT } from "./prompt.js";
-import { parseAndValidateAiJson } from "./schema.js";
+import { parseAndValidateAiJson } from "./schema.js"; const FINDINGS_JSON_SCHEMA = { type: "object", additionalProperties: false, required: ["findings"], properties: { findings: { type: "array", items: { type: "object", additionalProperties: false, required: ["ruleId", "category", "severity", "title", "explanation", "recommendation", "evidence", "line", "confidence", "suggestedPatch"], properties: { ruleId: { type: "string" }, category: { type: "string" }, severity: { type: "string", enum: ["critical", "high", "medium", "low", "info"] }, title: { type: "string" }, explanation: { type: "string" }, recommendation: { type: "string" }, evidence: { type: "string" }, line: { type: ["integer", "null"] }, confidence: { type: "number" }, suggestedPatch: { type: ["string", "null"] } } } } } } as const;
 
 export interface AiCallRequest {
   provider: ByokProvider;
@@ -58,7 +58,7 @@ export async function callAiProvider(req: AiCallRequest): Promise<AiCallResult> 
     const headers: Record<string, string> = {
       "Content-Type": "application/json"
     };
-    const anthropic = req.provider === "anthropic";
+    const anthropic = req.provider === "anthropic"; const groqGptOss = req.provider === "groq" && req.model.startsWith("openai/gpt-oss");
     if (anthropic) {
       headers["x-api-key"] = req.apiKey.trim();
       headers["anthropic-version"] = "2023-06-01";
@@ -68,8 +68,8 @@ export async function callAiProvider(req: AiCallRequest): Promise<AiCallResult> 
     const user = { role: "user", content: req.userMessage };
     const body = JSON.stringify({
       model: req.model, temperature: 0,
-      ...(anthropic ? { system: AI_SYSTEM_PROMPT, max_tokens: 2048, messages: [user] } :
-        { response_format: { type: "json_object" }, messages: [{ role: "system", content: AI_SYSTEM_PROMPT }, user] })
+      ...(anthropic ? { system: AI_SYSTEM_PROMPT, max_tokens: 2500, messages: [user] } :
+        { ...(groqGptOss ? { max_completion_tokens: 4000, reasoning_effort: "low", response_format: { type: "json_schema", json_schema: { name: "promptguard_findings", strict: true, schema: FINDINGS_JSON_SCHEMA } } } : { response_format: { type: "json_object" } }), messages: [{ role: "system", content: AI_SYSTEM_PROMPT }, user] })
     });
 
     const response = await fetchFn(endpoint, {
