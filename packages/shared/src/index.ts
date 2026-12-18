@@ -108,3 +108,81 @@ export interface CreateAnalysisRequest {
   byokProvider?: ByokProvider;
   byokModel?: string;
 }
+
+export { CODE_LANGUAGES, normalizeLanguage, detectFileLanguage } from "./languages.js";
+export type { CodeLanguage } from "./languages.js";
+
+export interface AnalyzeRequestDto {
+  inputType: InputType;
+  language?: string;
+  content: string;
+  useAi?: boolean;
+  consentExternalAi?: boolean;
+  byokProvider?: ByokProvider;
+  byokModel?: string;
+}
+
+export interface AiQuotaInfoDto {
+  limit: number;
+  remaining: number;
+  windowSec: number;
+}
+
+export interface AnalysisResponseDto {
+  id: string;
+  contentHash: string;
+  inputType: InputType;
+  language: string;
+  contentPreview: string;
+  contentLength: number;
+  tokenEstimate: TokenEstimate;
+  score: number;
+  counts: SeverityCounts;
+  engineVersion: string;
+  cacheHit: boolean;
+  mode: AnalysisMode;
+  aiStatus: AiStatus;
+  fallbackReason: FallbackReason;
+  aiProvider: string | null;
+  aiModel: string | null;
+  promptVersion: string | null;
+  aiQuota?: AiQuotaInfoDto;
+  createdAt: string;
+  findings: Finding[];
+}
+
+export interface AnalysisHistoryItemDto {
+  id: string;
+  contentHash: string;
+  inputType: InputType;
+  language: string;
+  contentPreview: string;
+  contentLength: number;
+  tokenEstimate: number;
+  score: number;
+  counts: SeverityCounts;
+  engineVersion: string;
+  cacheHit: boolean;
+  mode: AnalysisMode;
+  aiStatus: AiStatus;
+  fallbackReason: FallbackReason;
+  aiProvider: string | null;
+  aiModel: string | null;
+  createdAt: string;
+}
+
+export interface PaginatedHistoryResponseDto {
+  items: AnalysisHistoryItemDto[];
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface ApiErrorResponseDto {
+  error: {
+    code: string;
+    message: string;
+    details?: unknown;
+  };
+}

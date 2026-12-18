@@ -14,7 +14,7 @@ import type {
 
 const LANG_STORAGE_KEY = "promptguard_ui_lang";
 
-import { DEFAULT_BYOK_MODELS } from "@promptguard/shared";
+import { CODE_LANGUAGES, detectFileLanguage, DEFAULT_BYOK_MODELS } from "@promptguard/shared";
 
 function getInitialLang(): Lang {
   const params = new URLSearchParams(window.location.search);
@@ -123,6 +123,8 @@ export function App() {
     const file = event.target.files?.[0];
     if (!file) return;
     const text = await file.text();
+    const detected = detectFileLanguage(file.name);
+    if (detected) { setInputType(detected.inputType); setLanguage(detected.language); }
     setContent(text.slice(0, 200000));
     event.target.value = "";
   };
@@ -273,7 +275,7 @@ export function App() {
                   onClick={() => handleApplyExample(sample.id)}
                   className="pg-input"
                 >
-                  {t.inputTypes[sample.inputType]}
+                  {sample.id === "code" || sample.inputType !== "code" ? t.inputTypes[sample.inputType] : CODE_LANGUAGES.find(([id]) => id === sample.language)?.[1]}
                 </button>
               ))}
             </div>
@@ -288,7 +290,7 @@ export function App() {
                 <span className="pg-label">{t.inputTypeLabel}</span>
                 <select
                   id="pg-input-type" value={inputType}
-                  onChange={(e) => setInputType(e.target.value as InputType)}
+                  onChange={(e) => { const next = e.target.value as InputType; setInputType(next); setLanguage(next === "code" ? "typescript" : next === "prompt" ? "markdown" : next); }}
                   className="pg-input"
                 >
                   <option value="code">{t.inputTypes.code}</option>
@@ -300,17 +302,17 @@ export function App() {
 
               <label className="pg-field">
                 <span className="pg-label">{t.languageFieldLabel}</span>
-                <input
-                  type="text"
-                  id="pg-language-hint" value={language}
-                  onChange={(e) => setLanguage(e.target.value)}
-                  className="pg-input"
-                />
+                {inputType === "code" ? (
+                  <select id="pg-language-hint" value={language} onChange={(e) => setLanguage(e.target.value)} className="pg-input" aria-describedby="pg-profile-help">
+                    {CODE_LANGUAGES.map(([id, label]) => <option key={id} value={id}>{id === "generic" ? t.genericLanguage : label}</option>)}
+                  </select>
+                ) : <input id="pg-language-hint" value={language} readOnly className="pg-input" />}
+                {inputType === "code" && <small id="pg-profile-help" className="pg-help">{t.profileHelp}</small>}
               </label>
             </div>
 
             <div className="pg-editor-wrap">
-              <div className="pg-editor-toolbar"><label className="pg-label" htmlFor="pg-content">{t.editorLabel}</label><label className="pg-button pg-button-secondary pg-upload" htmlFor="pg-file">{t.uploadButton}</label><input id="pg-file" className="sr-only" type="file" accept=".txt,.md,.py,.js,.ts,.tsx,.sql,.dockerfile" onChange={(event) => void handleFileUpload(event)} /></div></div><textarea
+              <div className="pg-editor-toolbar"><label className="pg-label" htmlFor="pg-content">{t.editorLabel}</label><label className="pg-button pg-button-secondary pg-upload" htmlFor="pg-file">{t.uploadButton}</label><input id="pg-file" className="sr-only" type="file" accept=".txt,.md,.prompt,.py,.pyw,.js,.mjs,.cjs,.ts,.mts,.cts,.jsx,.tsx,.cs,.php,.phtml,.go,.java,.vue,.html,.sql,.dockerfile" onChange={(event) => void handleFileUpload(event)} /></div></div><textarea
                 rows={14}
                 id="pg-content"
                 aria-describedby="pg-editor-help"

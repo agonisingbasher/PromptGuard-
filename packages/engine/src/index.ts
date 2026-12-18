@@ -1,4 +1,6 @@
 import type { AnalysisEngineInput, AnalysisEngineResult, Finding } from "@promptguard/shared";
+import { normalizeLanguage } from "@promptguard/shared";
+import { runProfileRules } from "./rules/profiles.js";
 import { SCORE_FORMULA_DESCRIPTION, calculateScore, countBySeverity } from "./score.js";
 import { maskSecretsInLine } from "./mask.js";
 import { estimateTokens } from "./tokens.js";
@@ -6,7 +8,7 @@ import { runDockerfileRules } from "./rules/dockerfile.js";
 import { runCodeRules } from "./rules/code.js";
 import { runPromptRules } from "./rules/prompt.js";
 
-export const ENGINE_VERSION = "0.1.0";
+export const ENGINE_VERSION = "0.2.0";
 
 export { estimateTokens } from "./tokens.js";
 export { calculateScore, countBySeverity, SEVERITY_WEIGHTS, SCORE_FORMULA_DESCRIPTION } from "./score.js";
@@ -40,7 +42,7 @@ function sortFindingsDeterministically(findings: Finding[]): Finding[] {
 
 export function analyzeContent(input: AnalysisEngineInput): AnalysisEngineResult {
   const normalized = input.content.replace(/\r\n/g, "\n");
-  const language = (input.language ?? input.inputType).toLowerCase();
+  const language = normalizeLanguage(input.inputType === "sql" ? "sql" : input.language ?? input.inputType);
 
   let rawFindings: Finding[] = [];
 
@@ -50,7 +52,10 @@ export function analyzeContent(input: AnalysisEngineInput): AnalysisEngineResult
       break;
     case "code":
     case "sql":
-      rawFindings = runCodeRules(normalized);
+      rawFindings = [
+        ...runCodeRules(normalized, ["javascript", "typescript", "react", "angular", "vue"].includes(language)),
+        ...runProfileRules(normalized, language)
+      ];
       break;
     case "prompt":
       rawFindings = runPromptRules(normalized);

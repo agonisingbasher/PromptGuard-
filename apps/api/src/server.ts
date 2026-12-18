@@ -1,3 +1,4 @@
+import { normalizeLanguage } from "@promptguard/shared";
 import { createHash } from "node:crypto";
 import { DEFAULT_BYOK_MODELS, type AnalysisEngineResult } from "@promptguard/shared";
 import Fastify, { type FastifyInstance } from "fastify";
@@ -212,7 +213,7 @@ export async function buildServer(
       return reply.code(400).send(payload);
     }
 
-    const language = (body.language ?? body.inputType).toLowerCase();
+    const language = normalizeLanguage(body.inputType === "sql" ? "sql" : body.language ?? body.inputType);
     const maskedContent = maskContentMultiline(normalized);
     const safePreview = buildSafePreview(normalized);
 

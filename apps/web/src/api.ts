@@ -1,4 +1,4 @@
-import { analyzeContent, calculateScore, countBySeverity } from "@promptguard/engine";
+import { analyzeContent, calculateScore, countBySeverity, maskSecretsInLine } from "@promptguard/engine";
 import type {
   AnalysisResponseDto,
   AnalyzePayload,
@@ -160,7 +160,7 @@ const PROVIDER_ENDPOINTS: Record<Exclude<ByokProvider, "anthropic" | "google">, 
   openai: "https://api.openai.com/v1/chat/completions"
 };
 
-function maskSecrets(text: string, ownKey: string): string {   let masked = ownKey ? text.split(ownKey).join("[REDACTED]") : text;   masked = masked.replace(/\b(sk-[A-Za-z0-9_-]{16,}|gsk_[A-Za-z0-9_-]{16,}|AIza[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16})\b/g, "[REDACTED]");   masked = masked.replace(/(authorization\s*:\s*bearer\s+)[^\s"']+/gi, "$1[REDACTED]");   masked = masked.replace(/((?:api[_-]?key|secret|password|passwd|token)\s*[:=]\s*["']?)[^\s"',;]+/gi, "$1[REDACTED]");   return masked; }  async function callByokProvider(payload: AnalyzePayload): Promise<Finding[]> {
+function maskSecrets(text: string, ownKey: string): string {   let masked = ownKey ? text.split(ownKey).join("[REDACTED]") : text;   masked = masked.replace(/\b(sk-[A-Za-z0-9_-]{16,}|gsk_[A-Za-z0-9_-]{16,}|AIza[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16})\b/g, "[REDACTED]");   masked = masked.replace(/(authorization\s*:\s*bearer\s+)[^\s"']+/gi, "$1[REDACTED]");   masked = masked.replace(/((?:api[_-]?key|secret|password|passwd|token)\s*[:=]\s*["']?)[^\s"',;]+/gi, "$1[REDACTED]");   return masked.split("\n").map(maskSecretsInLine).join("\n"); }  async function callByokProvider(payload: AnalyzePayload): Promise<Finding[]> {
   const provider = payload.byokProvider as ByokProvider;
   const model = (payload.byokModel ?? "").trim();
   const key = (payload.byokKey ?? "").trim();
@@ -322,7 +322,7 @@ async function runAnalysisInBrowser(payload: AnalyzePayload): Promise<AnalysisRe
     ...deterministic,
     id: newId(),
     contentHash: await sha256Hex(payload.content),
-    contentPreview: payload.content.replace(/\s+/g, " ").trim().slice(0, 200),
+    contentPreview: payload.content.split("\n").map(maskSecretsInLine).join(" ").replace(/\s+/g, " ").trim().slice(0, 200),
     mode,
     score: calculateScore(counts),
     counts,

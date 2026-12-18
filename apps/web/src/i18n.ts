@@ -16,6 +16,8 @@ export interface UiDictionary {
   examplesHeading: string;
   inputTypeLabel: string;
   languageFieldLabel: string;
+  genericLanguage: string;
+  profileHelp: string;
   editorLabel: string;
   editorPlaceholder: string;
   editorHelp: string;
@@ -85,7 +87,7 @@ export interface UiDictionary {
 export const TRANSLATIONS: Record<Lang, UiDictionary> = {
   "pt-BR": {
     appTitle: "PromptGuard",
-    appSubtitle: "Analisador híbrido de código JS/TS/SQL, Dockerfile e prompts com motor determinístico e IA opcional.",
+    appSubtitle: "Analisador híbrido de código multilíngue e SQL, Dockerfile e prompts com motor determinístico e IA opcional.",
     languageLabel: "Idioma da interface",
     skipToContent: "Pular para o conteúdo",
     staticNoticeTitle: "Demo pública no GitHub Pages",
@@ -99,6 +101,8 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
     examplesHeading: "Exemplos prontos (1 clique)",
     inputTypeLabel: "Tipo de entrada",
     languageFieldLabel: "Linguagem / formato",
+    genericLanguage: "Outra linguagem (segredos + IA)",
+    profileHelp: "Regras heurísticas específicas por linguagem. Não é um compilador nem uma auditoria completa.",
     editorLabel: "Conteúdo para análise",
     editorPlaceholder: "Cole aqui seu código, SQL, Dockerfile ou system prompt...",
     editorHelp: "Segredos reconhecidos são mascarados antes de qualquer chamada de IA. Nunca cole credenciais reais.",
@@ -200,7 +204,7 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
   },
   "en": {
     appTitle: "PromptGuard",
-    appSubtitle: "Hybrid analyzer for JS/TS/SQL code, Dockerfiles, and prompts with a deterministic engine and optional AI.",
+    appSubtitle: "Hybrid analyzer for multi-language code and SQL, Dockerfiles, and prompts with a deterministic engine and optional AI.",
     languageLabel: "Interface language",
     skipToContent: "Skip to content",
     staticNoticeTitle: "Public GitHub Pages demo",
@@ -214,6 +218,8 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
     examplesHeading: "Quick examples (1 click)",
     inputTypeLabel: "Input type",
     languageFieldLabel: "Language / format",
+    genericLanguage: "Other language (secrets + AI)",
+    profileHelp: "Language-specific heuristic rules. This is not a compiler or a complete audit.",
     editorLabel: "Content to analyze",
     editorPlaceholder: "Paste your code, SQL, Dockerfile, or system prompt here...",
     editorHelp: "Recognized secrets are masked before any AI call. Never paste real credentials.",
@@ -315,7 +321,7 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
   },
   "es": {
     appTitle: "PromptGuard",
-    appSubtitle: "Analizador híbrido de código JS/TS/SQL, Dockerfile y prompts con motor determinístico e IA opcional.",
+    appSubtitle: "Analizador híbrido de código multilingüe y SQL, Dockerfile y prompts con motor determinístico e IA opcional.",
     languageLabel: "Idioma de la interfaz",
     skipToContent: "Saltar al contenido",
     staticNoticeTitle: "Demo pública en GitHub Pages",
@@ -329,6 +335,8 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
     examplesHeading: "Ejemplos rápidos (1 clic)",
     inputTypeLabel: "Tipo de entrada",
     languageFieldLabel: "Lenguaje / formato",
+    genericLanguage: "Otro lenguaje (secretos + IA)",
+    profileHelp: "Reglas heurísticas específicas por lenguaje. No es un compilador ni una auditoría completa.",
     editorLabel: "Contenido para analizar",
     editorPlaceholder: "Pega aquí tu código, SQL, Dockerfile o system prompt...",
     editorHelp: "Los secretos reconocidos se enmascaran antes de cualquier llamada de IA. Nunca pegues credenciales reales.",
@@ -430,7 +438,7 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
   },
   "fr": {
     appTitle: "PromptGuard",
-    appSubtitle: "Analyseur hybride de code JS/TS/SQL, Dockerfile et prompts avec moteur déterministe et IA optionnelle.",
+    appSubtitle: "Analyseur hybride de code multilangage et SQL, Dockerfile et prompts avec moteur déterministe et IA optionnelle.",
     languageLabel: "Langue de l'interface",
     skipToContent: "Aller au contenu",
     staticNoticeTitle: "Démo publique sur GitHub Pages",
@@ -444,6 +452,8 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
     examplesHeading: "Exemples rapides (1 clic)",
     inputTypeLabel: "Type d'entrée",
     languageFieldLabel: "Langage / format",
+    genericLanguage: "Autre langage (secrets + IA)",
+    profileHelp: "Règles heuristiques propres au langage. Ce n’est ni un compilateur ni un audit complet.",
     editorLabel: "Contenu à analyser",
     editorPlaceholder: "Collez ici votre code, SQL, Dockerfile ou system prompt...",
     editorHelp: "Les secrets reconnus sont masqués avant tout appel à l'IA. Ne collez jamais de vrais identifiants.",

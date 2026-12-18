@@ -21,14 +21,19 @@ export const QUICK_EXAMPLES: SampleItem[] = [
       "}"
     ].join("\n")
   },
+  { id: "csharp", inputType: "code", language: "csharp", content: 'var cmd = new SqlCommand($"SELECT * FROM Users WHERE Id = {id}", conn);' },
+  { id: "php", inputType: "code", language: "php", content: '<?php\necho $_GET["name"];' },
+  { id: "python", inputType: "code", language: "python", content: 'import subprocess\nsubprocess.run(command, shell=True)' },
+  { id: "go", inputType: "code", language: "go", content: 'config := &tls.Config{InsecureSkipVerify: true}' },
+  { id: "angular", inputType: "code", language: "angular", content: 'this.sanitizer.bypassSecurityTrustHtml(userHtml);' },
+  { id: "vue", inputType: "code", language: "vue", content: '<template><div v-html="userHtml"></div></template>' },
+  { id: "react", inputType: "code", language: "react", content: '<div dangerouslySetInnerHTML={{ __html: userHtml }} />' },
+  { id: "java", inputType: "code", language: "java", content: 'new ObjectInputStream(input);' },
   {
     id: "sql",
     inputType: "sql",
     language: "sql",
-    content: [
-      "const query = \"SELECT id, email FROM accounts WHERE email = '\" + inputEmail + \"'\";",
-      "const fallback = eval(dynamicFilter);"
-    ].join("\n")
+    content: "DELETE FROM accounts;"
   },
   {
     id: "dockerfile",

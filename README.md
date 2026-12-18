@@ -1,6 +1,6 @@
 # PromptGuard / DevAudit
 
-Analisador híbrido de código JS/TS/SQL, `Dockerfile` e prompts (`AGENTS.md` / system prompts) com motor determinístico puro, cache por hash SHA-256, quota diária de IA por IP, fallback automático e modo BYOK sem persistência de chaves.
+Analisador híbrido de código multilíngue, SQL, `Dockerfile` e prompts (`AGENTS.md` / system prompts) com motor determinístico puro, cache por hash SHA-256, quota diária de IA por IP, fallback automático e modo BYOK sem persistência de chaves.
 
 ## Demo pública (GitHub Pages, custo zero)
 
@@ -44,6 +44,10 @@ npm run build
 ```
 
 Após o build, use `node tests/integration.mjs` apenas com TEST_DATABASE_URL e TEST_REDIS_URL apontando para instâncias **descartáveis e vazias** em 127.0.0.1. A prova aplica migrações, grava dados de teste e simula provedores.
+
+## Linguagens e frameworks
+
+O seletor de código e o upload reconhecem JavaScript, TypeScript, React (JSX/TSX), Angular, Vue, C#, PHP, Python, Go e Java. Cada perfil tem regras determinísticas específicas (e detecção comum de segredos). SQL, Dockerfile e prompts possuem formatos separados. O perfil genérico procura possíveis segredos e permite IA opcional com consentimento. Os resultados são heurísticos, sem compilação, execução, AST completo ou garantia de segurança; valide os achados manualmente. O upload detecta linguagens pela extensão e Angular também por nomes como `*.component.ts`; ajuste o seletor se necessário.
 
 ## Uso e limites
 

@@ -17,7 +17,7 @@ export function maskSecretsInLine(line: string): string {
       (match) => maskSecret(match)
     )
     .replace(
-      /((?:api[_-]?key|secret|token|password|passwd|pwd|access[_-]?key|private[_-]?key)[\w-]*["']?\s*[:=]\s*)("[^"]*"|'[^']*'|\x60[^\x60]*\x60|[^\s,;]+)/gi,
+      /((?:api[_-]?key|secret|token|password|passwd|pwd|access[_-]?key|private[_-]?key)[\w-]*["']?\s*(?::=|[:=])\s*)("[^"]*"|'[^']*'|\x60[^\x60]*\x60|[^\s,;]+)/gi,
       (_full, prefix: string, value: string) => {
         const quote = value[0] ?? "";
         if (value.length > 1 && /["'\x60]/.test(quote) && value.endsWith(quote)) {

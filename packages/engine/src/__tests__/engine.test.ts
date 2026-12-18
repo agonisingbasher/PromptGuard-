@@ -244,7 +244,7 @@ describe("PromptGuard deterministic engine", () => {
     it("mascara segredos corretamente e expõe ENGINE_VERSION", () => {
       expect(maskSecret("abcdefghijkl")).toBe("abc*******kl");
       expect(maskSecret("1234")).toBe("***");
-      expect(ENGINE_VERSION).toBe("0.1.0");
+      expect(ENGINE_VERSION).toBe("0.2.0");
     });
   });
 });

@@ -10,6 +10,19 @@ describe("PromptGuard Web App", () => {
     vi.restoreAllMocks();
   });
 
+  it("selects language profiles and switches input formats", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ items: [] }), {status: 200}));
+    await act(async () => { render(<App />); });
+    const select = screen.getByLabelText(/Linguagem \/ formato/i);
+    for (const [id, label] of [["csharp", "C# / .NET"], ["python", "Python"], ["php", "PHP"], ["go", "Go"], ["angular", "Angular"], ["vue", "Vue"]]) {
+      expect(screen.getByRole("option", {name: label})).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", {name: label}));
+      expect(select).toHaveValue(id);
+    }
+    fireEvent.change(screen.getByLabelText(/Tipo de entrada/i), {target: {value: "sql"}});
+    expect(screen.getByLabelText(/Linguagem \/ formato/i)).toHaveValue("sql");
+  });
+
   it("carrega exemplo de 1 clique, executa análise e exibe resultado", async () => {
     const mockAnalysis = {
       id: "00000000-0000-4000-8000-000000000001",
