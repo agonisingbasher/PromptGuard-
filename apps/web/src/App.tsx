@@ -248,7 +248,8 @@ export function App() {
         </div>
       </header>
 
-      {IS_STATIC_DEMO && (
+      <div className="pg-layout">
+        {IS_STATIC_DEMO && (
           <section className="pg-notice" aria-labelledby="pg-notice-title">
             <span className="pg-notice-mark" aria-hidden="true">i</span>
             <div>
@@ -258,9 +259,9 @@ export function App() {
             </div>
             <a className="pg-text-link" href="https://github.com/agonisingbasher/PromptGuard-" target="_blank" rel="noreferrer">{t.repositoryLink}</a>
           </section>
-        )}       <main id="conteudo" tabIndex={-1} className="pg-main">
+        )}       <div className="pg-layout">
         <section className="min-w-0 space-y-4 lg:col-span-2" aria-labelledby="editor-section-heading">
-          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+          <div className="pg-panel pg-examples-panel">
             <h2 id="editor-section-heading" className="text-sm font-semibold text-slate-200">
               {t.examplesHeading}
             </h2>
@@ -308,10 +309,12 @@ export function App() {
               </label>
             </div>
 
-            <label className="flex flex-col gap-1.5 text-sm">
-              <span className="font-medium text-slate-200">{t.editorLabel}</span>
+            <div className="pg-editor-wrap">
+              <div className="pg-editor-toolbar"><label className="pg-label" htmlFor="pg-content">{t.editorLabel}</label><label className="pg-button pg-button-secondary pg-upload" htmlFor="pg-file">{t.uploadButton}</label><input id="pg-file" className="sr-only" type="file" accept=".txt,.md,.py,.js,.ts,.tsx,.sql,.dockerfile" onChange={(event) => void handleFileUpload(event)} /></div>
               <textarea
-                rows={10}
+                rows={14}
+                id="pg-content"
+                aria-describedby="pg-editor-help"
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 placeholder={t.editorPlaceholder}
@@ -357,7 +360,7 @@ export function App() {
                   <label className="flex flex-col gap-1 text-xs">
                     <span>{t.byokProviderLabel}</span>
                     <select
-                      id="pg-byok-provider" value={byokProvider}
+                      id="pg-byok-provider" id="pg-byok-provider" value={byokProvider}
                       onChange={(e) => handleProviderChange(e.target.value as ByokProvider)}
                       className="min-h-[44px] rounded-md border border-slate-700 bg-slate-900 px-2 text-sm text-slate-100"
                     >
@@ -373,7 +376,7 @@ export function App() {
                     <span>{t.byokModelLabel}</span>
                     <input
                       type="text"
-                      id="pg-byok-model" aria-describedby="pg-byok-model-help" list="pg-byok-model-suggestions" autoComplete="off" spellCheck={false} value={byokModel}
+                      id="pg-byok-model" aria-describedby="pg-byok-model-help" list="pg-byok-model-suggestions" autoComplete="off" spellCheck={false} id="pg-byok-model" aria-describedby="pg-byok-model-help" list="pg-byok-model-suggestions" autoComplete="off" spellCheck={false} value={byokModel}
                       onChange={(e) => setByokModel(e.target.value)}
                       className="min-h-[44px] rounded-md border border-slate-700 bg-slate-900 px-2 text-sm text-slate-100"
                     />
@@ -385,7 +388,7 @@ export function App() {
                     <input
                       type="password"
                       autoComplete="off"
-                      id="pg-byok-key" spellCheck={false} value={byokKey}
+                      id="pg-byok-key" spellCheck={false} id="pg-byok-key" spellCheck={false} value={byokKey}
                       onChange={(e) => setByokKey(e.target.value)}
                       placeholder={t.byokKeyPlaceholder}
                       className="min-h-[44px] rounded-md border border-slate-700 bg-slate-900 px-2 text-sm text-slate-100"
@@ -440,11 +443,17 @@ export function App() {
           </form>
 
           <section aria-live="polite" className="space-y-4">
-            {result && (
-              <div className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+            {!result && !loading && (
+          <section className="pg-result pg-result-empty" aria-labelledby="pg-result-empty-heading">
+            <div className="pg-panel-head"><span className="pg-step" aria-hidden="true">03</span><h2 id="pg-result-empty-heading">{t.stepResult}</h2></div>
+            <p>{t.resultEmpty}</p>
+          </section>
+        )}
+        {result && (
+          <section className="pg-result" aria-labelledby="pg-result-heading">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-lg font-semibold text-white">{t.resultHeading}</h2>
+                    <h2 id="pg-result-heading" ref={resultHeadingRef} tabIndex={-1} className="pg-result-title"><span className="pg-step" aria-hidden="true">03</span> {t.resultHeading}</h2>
                     <div className="mt-1 flex flex-wrap gap-2 text-xs">
                       {result.cacheHit && (
                         <span className="rounded bg-emerald-900/60 px-2 py-1 text-emerald-200">
@@ -480,6 +489,7 @@ export function App() {
                       {t.downloadReportButton}
                   </button>
                   {copied ? <span className="pg-copied" role="status">{t.copiedFeedback}</span> : null}
+                  {copied ? <span className="pg-copied" role="status">{t.copiedFeedback}</span> : null}
                     {copied ? <span className="pg-copied" role="status">{t.copiedFeedback}</span> : null}
                   </div>
                 </div>
@@ -511,7 +521,7 @@ export function App() {
                   )}
                 </div>
 
-                <div className="space-y-3">
+                <div className="pg-findings">
                   <h3 className="text-sm font-semibold text-slate-200">
                     {t.findingsHeading} ({result.findings.length})
                   </h3>
@@ -630,7 +640,6 @@ export function App() {
         </aside>
         </div>
       </main>
-      <footer className="pg-footer"><p>{t.footerText}</p><nav aria-label="PromptGuard"><a href="https://github.com/agonisingbasher/PromptGuard-" target="_blank" rel="noreferrer">{t.repositoryLink}</a><a href="https://agonisingbasher.github.io/personal-website/?lang=pt-BR" target="_blank" rel="noreferrer">{t.portfolioLink}</a></nav></footer>
       <footer className="pg-footer">
         <p>{t.footerText}</p>
         <nav aria-label="PromptGuard">
