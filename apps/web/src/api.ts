@@ -89,7 +89,7 @@ function parseAiFindings(raw: string): Finding[] {
   return findings;
 }
 
-const PROVIDER_ENDPOINTS: Record<Exclude<ByokProvider, "anthropic" | "gemini">, string> = {
+const PROVIDER_ENDPOINTS: Record<Exclude<ByokProvider, "anthropic" | "google">, string> = {
   groq: "https://api.groq.com/openai/v1/chat/completions",
   openrouter: "https://openrouter.ai/api/v1/chat/completions",
   openai: "https://api.openai.com/v1/chat/completions"
@@ -129,7 +129,7 @@ async function callByokProvider(payload: AnalyzePayload): Promise<Finding[]> {
           messages: [{ role: "user", content: user }]
         })
       });
-    } else if (provider === "gemini") {
+    } else if (provider === "google") {
       response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
         {
@@ -175,7 +175,7 @@ async function callByokProvider(payload: AnalyzePayload): Promise<Finding[]> {
     if (provider === "anthropic") {
       const blocks = Array.isArray(data?.content) ? data.content : [];
       text = blocks.map((b) => cleanText(asRecord(b)?.text, 30000)).join("");
-    } else if (provider === "gemini") {
+    } else if (provider === "google") {
       const candidates = Array.isArray(data?.candidates) ? data.candidates : [];
       const parts = asRecord(asRecord(candidates[0])?.content)?.parts;
       text = (Array.isArray(parts) ? parts : [])
@@ -277,7 +277,7 @@ export async function runAnalysis(payload: AnalyzePayload): Promise<AnalysisResp
 }
 
 export async function fetchHistory(limit = 10): Promise<PaginatedHistoryResponseDto> {
-  if (IS_STATIC_DEMO) return { data: [], total: 0, page: 1, limit, totalPages: 0 };
+  if (IS_STATIC_DEMO) return { items: [], total: 0, page: 1, limit, totalPages: 0 };
   const response = await fetch(`${API_BASE_URL}/api/analyses?page=1&limit=${limit}`);
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return (await response.json()) as PaginatedHistoryResponseDto;
