@@ -223,21 +223,21 @@ export function App() {
   return (
     <div className="pg-shell">
       <a className="pg-skip-link" href="#conteudo">{t.skipToContent}</a>
-      <header className="border-b border-slate-800 bg-slate-900/80">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+      <header className="pg-header">
+        <div className="pg-header-inner">
           <div className="pg-brand"><div className="pg-logo" aria-hidden="true">PG</div><div className="pg-brand-copy">
-            <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+            <h1 className="pg-title">
               {t.appTitle}
             </h1>
-            <p className="mt-1 max-w-2xl text-sm text-slate-300">{t.appSubtitle}</p>
-          </div>
-          <label className="flex items-center gap-2 text-xs text-slate-300">
+            <p className="pg-subtitle">{t.appSubtitle}</p>
+          </div></div>
+          <label className="pg-language">
             <span>{t.languageLabel}</span>
             <select
               aria-label={t.languageLabel}
               value={lang}
               onChange={(e) => setLang(e.target.value as Lang)}
-              className="min-h-[44px] rounded-md border border-slate-700 bg-slate-950 px-3 text-sm text-slate-100"
+              className="pg-input"
             >
               <option value="pt-BR">Português (BR)</option>
               <option value="en">English</option>
@@ -248,7 +248,7 @@ export function App() {
         </div>
       </header>
 
-      <div className="pg-layout">
+      <main id="conteudo" className="pg-main">
         {IS_STATIC_DEMO && (
           <section className="pg-notice" aria-labelledby="pg-notice-title">
             <span className="pg-notice-mark" aria-hidden="true">i</span>
@@ -271,7 +271,7 @@ export function App() {
                   key={sample.id}
                   type="button"
                   onClick={() => handleApplyExample(sample.id)}
-                  className="min-h-[44px] rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-200 hover:border-sky-500 hover:text-white"
+                  className="pg-input"
                 >
                   {t.inputTypes[sample.inputType]}
                 </button>
@@ -283,13 +283,13 @@ export function App() {
             onSubmit={(event) => void handleAnalyze(event)}
             className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/60 p-4"
           >
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <label className="flex flex-col gap-1.5 text-sm">
-                <span className="font-medium text-slate-200">{t.inputTypeLabel}</span>
+            <div className="pg-field-grid">
+              <label className="pg-field">
+                <span className="pg-label">{t.inputTypeLabel}</span>
                 <select
                   id="pg-input-type" value={inputType}
                   onChange={(e) => setInputType(e.target.value as InputType)}
-                  className="min-h-[44px] rounded-md border border-slate-700 bg-slate-950 px-3 text-slate-100"
+                  className="pg-input"
                 >
                   <option value="code">{t.inputTypes.code}</option>
                   <option value="sql">{t.inputTypes.sql}</option>
@@ -298,71 +298,70 @@ export function App() {
                 </select>
               </label>
 
-              <label className="flex flex-col gap-1.5 text-sm">
-                <span className="font-medium text-slate-200">{t.languageFieldLabel}</span>
+              <label className="pg-field">
+                <span className="pg-label">{t.languageFieldLabel}</span>
                 <input
                   type="text"
                   id="pg-language-hint" value={language}
                   onChange={(e) => setLanguage(e.target.value)}
-                  className="min-h-[44px] rounded-md border border-slate-700 bg-slate-950 px-3 text-slate-100"
+                  className="pg-input"
                 />
               </label>
             </div>
 
             <div className="pg-editor-wrap">
-              <div className="pg-editor-toolbar"><label className="pg-label" htmlFor="pg-content">{t.editorLabel}</label><label className="pg-button pg-button-secondary pg-upload" htmlFor="pg-file">{t.uploadButton}</label><input id="pg-file" className="sr-only" type="file" accept=".txt,.md,.py,.js,.ts,.tsx,.sql,.dockerfile" onChange={(event) => void handleFileUpload(event)} /></div>
-              <textarea
+              <div className="pg-editor-toolbar"><label className="pg-label" htmlFor="pg-content">{t.editorLabel}</label><label className="pg-button pg-button-secondary pg-upload" htmlFor="pg-file">{t.uploadButton}</label><input id="pg-file" className="sr-only" type="file" accept=".txt,.md,.py,.js,.ts,.tsx,.sql,.dockerfile" onChange={(event) => void handleFileUpload(event)} /></div></div><textarea
                 rows={14}
                 id="pg-content"
                 aria-describedby="pg-editor-help"
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 placeholder={t.editorPlaceholder}
-                className="w-full rounded-md border border-slate-700 bg-slate-950 p-3 font-mono text-xs leading-relaxed text-slate-100 sm:text-sm"
+                className="pg-editor"
               />
-            </label>
+            <p id="pg-editor-help" className="pg-help">{t.editorHelp}</p><p className="pg-characters">{content.length} {t.charactersLabel}</p></div>
 
-            <fieldset className="space-y-2 rounded-lg border border-slate-800 bg-slate-950/60 p-3">
-              <legend className="px-1 text-sm font-medium text-slate-200">{t.modeHeading}</legend>
-              <label className="flex min-h-[40px] cursor-pointer items-center gap-2 text-sm text-slate-200">
+            <fieldset className="pg-mode-fieldset">
+              <legend className="pg-legend"><span className="pg-step-number">02</span> {t.stepMode}</legend>
+              <label className="pg-mode-card">
                 <input
                   type="radio"
                   name="mode"
                   checked={mode === "deterministic"}
                   onChange={() => handleModeChange("deterministic")}
                 />
-                <span>{t.modeDeterministic}</span>
+                <span className="pg-mode-copy"><strong>{t.modeDeterministic}</strong><small>{t.modeDeterministicDesc}</small></span>
               </label>
-              <label className="flex min-h-[40px] cursor-pointer items-center gap-2 text-sm text-slate-200">
+              <label className="pg-mode-card">
                 <input
                   type="radio"
                   name="mode"
                   checked={mode === "server-ai"} disabled={IS_STATIC_DEMO}
                   onChange={() => handleModeChange("server-ai")}
                 />
-                <span>{t.modeServerAi}</span>
+                <span className="pg-mode-copy"><strong>{t.modeServerAi}</strong><small>{t.modeServerAiDesc}</small>{IS_STATIC_DEMO && <em className="pg-badge">{t.serverUnavailableBadge}</em>}</span>
               </label>
-              <label className="flex min-h-[40px] cursor-pointer items-center gap-2 text-sm text-slate-200">
+              <label className="pg-mode-card">
                 <input
                   type="radio"
                   name="mode"
                   checked={mode === "byok"}
                   onChange={() => handleModeChange("byok")}
                 />
-                <span>{t.modeByok}</span>
+                <span className="pg-mode-copy"><strong>{t.modeByok}</strong><small>{t.modeByokDesc}</small></span>
               </label>
             </fieldset>
 
             {mode === "byok" && (
-              <div className="space-y-3 rounded-lg border border-sky-900/60 bg-slate-950 p-3">
-                <p className="text-xs text-sky-200">{IS_STATIC_DEMO ? t.byokNoticeStatic : t.byokNoticeServer}</p>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <label className="flex flex-col gap-1 text-xs">
+              <div className="pg-byok">
+                <p className="pg-byok-notice">{IS_STATIC_DEMO ? t.byokNoticeStatic : t.byokNoticeServer}</p>
+                <div className="pg-byok-grid">
+                  <label className="pg-field">
                     <span>{t.byokProviderLabel}</span>
                     <select
-                      id="pg-byok-provider" id="pg-byok-provider" value={byokProvider}
+                      id="pg-byok-provider" value={byokProvider}
                       onChange={(e) => handleProviderChange(e.target.value as ByokProvider)}
-                      className="min-h-[44px] rounded-md border border-slate-700 bg-slate-900 px-2 text-sm text-slate-100"
+                      className="pg-input"
                     >
                       <option value="groq">Groq</option>
                       <option value="openai">OpenAI</option>
@@ -372,33 +371,33 @@ export function App() {
                     </select>
                   </label>
 
-                  <label className="flex flex-col gap-1 text-xs">
+                  <label className="pg-field">
                     <span>{t.byokModelLabel}</span>
                     <input
                       type="text"
-                      id="pg-byok-model" aria-describedby="pg-byok-model-help" list="pg-byok-model-suggestions" autoComplete="off" spellCheck={false} id="pg-byok-model" aria-describedby="pg-byok-model-help" list="pg-byok-model-suggestions" autoComplete="off" spellCheck={false} value={byokModel}
+                      id="pg-byok-model" aria-describedby="pg-byok-model-help" list="pg-byok-model-suggestions" autoComplete="off" spellCheck={false} value={byokModel}
                       onChange={(e) => setByokModel(e.target.value)}
-                      className="min-h-[44px] rounded-md border border-slate-700 bg-slate-900 px-2 text-sm text-slate-100"
+                      className="pg-input"
                     />
                   </label>
                 </div>
 
-                                  <label className="flex flex-col gap-1 text-xs">
+                                  <datalist id="pg-byok-model-suggestions">{BYOK_MODEL_SUGGESTIONS[byokProvider].map((model) => <option key={model} value={model} />)}</datalist><p id="pg-byok-model-help" className="pg-help">{t.byokModelHelp}</p><button type="button" className="pg-button pg-button-secondary" onClick={() => setByokKey("")} disabled={!byokKey}>{t.byokClearKey}</button><label className="pg-field">
                     <span>{t.byokKeyLabel}</span>
                     <input
                       type="password"
                       autoComplete="off"
-                      id="pg-byok-key" spellCheck={false} id="pg-byok-key" spellCheck={false} value={byokKey}
+                      id="pg-byok-key" spellCheck={false} value={byokKey}
                       onChange={(e) => setByokKey(e.target.value)}
                       placeholder={t.byokKeyPlaceholder}
-                      className="min-h-[44px] rounded-md border border-slate-700 bg-slate-900 px-2 text-sm text-slate-100"
+                      className="pg-input"
                     />
                   </label>
               </div>
             )}
 
             {mode !== "deterministic" && (
-              <label className="flex min-h-[40px] cursor-pointer items-start gap-2 text-xs text-slate-300">
+              <label className="pg-consent">
                 <input
                   type="checkbox"
                   checked={consentExternalAi}
@@ -409,22 +408,14 @@ export function App() {
               </label>
             )}
 
-            {error && (
-              <div
-                role="alert"
-                aria-live="assertive"
-                className="rounded-lg border border-red-500/50 bg-red-950/60 p-3 text-sm text-red-100"
-              >
-                {error}
-              </div>
-            )}
+            {error && (<div ref={errorRef} tabIndex={-1} role="alert" className="pg-error"><h2>{t.errorHeading}</h2><p>{error.message}</p>{error.technical && <p className="pg-error-technical"><span>{t.errorTechnicalLabel}</span> {error.technical}</p>}{mode !== "deterministic" && <button type="button" className="pg-button pg-button-secondary" onClick={() => void handleAnalyze(undefined, "deterministic")}>{t.useDeterministicButton}</button>}</div>)}
 
             <p className="sr-only" role="status" aria-live="polite">{loading ? t.analyzingButton : result ? fillTemplate(t.resultSummary, { score: result.score, count: result.findings.length }) : copied ? t.copiedFeedback : ""}</p>
             <div className="pg-actions">
               <button
                 type="submit"
                 disabled={loading}
-                className="min-h-[44px] rounded-lg bg-sky-500 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-60"
+                className="pg-button pg-button-primary"
               >
                 {loading ? t.analyzingButton : t.analyzeButton}
               </button>
@@ -435,7 +426,7 @@ export function App() {
                   setError(null);
                   setResult(null);
                 }}
-                className="min-h-[44px] rounded-lg border border-slate-700 px-4 py-2.5 text-sm text-slate-200 hover:bg-slate-800"
+                className="pg-input"
               >
                 {t.clearButton}
               </button>
@@ -473,18 +464,18 @@ export function App() {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
+                  <div className="pg-actions">
                     <button
                       type="button"
                       onClick={() => void handleCopyJson()}
-                      className="min-h-[44px] rounded-md border border-slate-700 px-3 text-xs text-slate-200 hover:bg-slate-800"
+                      className="pg-input"
                     >
                       {copied ? t.copiedFeedback : t.copyReportButton}
                     </button>
                     <button
                       type="button"
                       onClick={handleDownloadJson}
-                      className="min-h-[44px] rounded-md border border-slate-700 px-3 text-xs text-slate-200 hover:bg-slate-800"
+                      className="pg-input"
                     >
                       {t.downloadReportButton}
                   </button>
@@ -588,15 +579,10 @@ export function App() {
                       </article>
                     ))
                   )}
-                </div>
-              </div>
-            )}
-          </section>
-        </section>
+                </div>)}</section></section></section>
 
         <aside
-          aria-labelledby="history-heading"
-          className="h-fit space-y-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4"
+          aria-labelledby="history-heading" className="pg-panel pg-history"
         >
           <div className="flex items-center justify-between gap-2">
             <h2 id="history-heading" className="text-sm font-semibold text-slate-200">
