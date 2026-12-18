@@ -23,7 +23,7 @@ const envSchema = z.object({
   RATE_LIMIT_WINDOW_SEC: z.coerce.number().int().min(1).max(3600).default(60),
   RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().min(1).max(10000).default(30),
   GROQ_API_KEY: z.string().default(""),
-  GROQ_MODEL: z.string().trim().min(1).max(80).default("llama-3.1-8b-instant"),
+  GROQ_MODEL: z.string().trim().min(1).max(80).default("openai/gpt-oss-20b"),
   AI_TIMEOUT_MS: z.coerce.number().int().min(1000).max(15000).default(15000),
   AI_MAX_RESPONSE_BYTES: z.coerce.number().int().min(4096).max(524288).default(131072),
   AI_DAILY_QUOTA_PER_IP: z.coerce.number().int().min(0).max(1000).default(3),
