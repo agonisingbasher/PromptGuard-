@@ -28,13 +28,19 @@ export type FallbackReason =
   | "redis_unavailable"
   | null;
 
+/**
+ * Groq decommissioned llama-3.3-70b-versatile and llama-3.1-8b-instant on
+ * 2026-08-16. The official replacement for the former BYOK default is
+ * openai/gpt-oss-120b; openai/gpt-oss-20b remains a lighter manual option.
+ */
 export const DEFAULT_BYOK_MODELS = {
-  "groq": "llama-3.3-70b-versatile",
-  "openai": "gpt-4o-mini",
-  "anthropic": "claude-3-5-haiku-latest",
-  "google": "gemini-2.0-flash",
-  "openrouter": "meta-llama/llama-3.3-70b-instruct:free"
+  groq: "openai/gpt-oss-120b",
+  openai: "gpt-4o-mini",
+  anthropic: "claude-3-5-haiku-latest",
+  google: "gemini-2.0-flash",
+  openrouter: "meta-llama/llama-3.3-70b-instruct:free"
 } as const;
+
 export type ByokProvider = keyof typeof DEFAULT_BYOK_MODELS;
 
 export interface SeverityCounts {
@@ -60,101 +66,45 @@ export interface Finding {
   source?: FindingSource;
 }
 
-export interface TokenEstimate {
-  estimatedTokens: number;
-  heuristic: string;
-  limitations: string;
+
+export interface QuotaInfo {
+  limit: number;
+  used: number;
+  remaining: number;
+  resetAt: string;
 }
 
-export interface AnalysisEngineInput {
+export interface AnalysisSummary {
+  id: string;
+  title: string;
   inputType: InputType;
-  language?: string;
-  content: string;
-}
-
-export interface AnalysisEngineResult {
-  engineVersion: string;
-  inputType: InputType;
-  language: string;
-  contentLength: number;
-  tokenEstimate: TokenEstimate;
   score: number;
-  scoreFormula: string;
-  counts: SeverityCounts;
-  findings: Finding[];
+  severityCounts: SeverityCounts;
+  findingsCount: number;
+  analysisMode: AnalysisMode;
+  aiStatus: AiStatus;
+  createdAt: string;
 }
 
-export interface AnalyzeRequestDto {
+export interface AnalysisResult extends AnalysisSummary {
+  language: string | null;
+  content: string;
+  findings: Finding[];
+  correctedPrompt: string | null;
+  cacheHit: boolean;
+  quota: QuotaInfo | null;
+  fallbackReason: FallbackReason;
+  provider: string | null;
+  model: string | null;
+}
+
+export interface CreateAnalysisRequest {
+  title?: string;
   inputType: InputType;
   language?: string;
   content: string;
-  useAi?: boolean;
-  consentExternalAi?: boolean;
+  analysisMode?: AnalysisMode;
+  consentToAi?: boolean;
   byokProvider?: ByokProvider;
   byokModel?: string;
-}
-
-export interface AiQuotaInfoDto {
-  limit: number;
-  remaining: number;
-  windowSec: number;
-}
-
-export interface AnalysisResponseDto {
-  id: string;
-  contentHash: string;
-  inputType: InputType;
-  language: string;
-  contentPreview: string;
-  contentLength: number;
-  tokenEstimate: TokenEstimate;
-  score: number;
-  counts: SeverityCounts;
-  engineVersion: string;
-  cacheHit: boolean;
-  mode: AnalysisMode;
-  aiStatus: AiStatus;
-  fallbackReason: FallbackReason;
-  aiProvider: string | null;
-  aiModel: string | null;
-  promptVersion: string | null;
-  aiQuota?: AiQuotaInfoDto;
-  createdAt: string;
-  findings: Finding[];
-}
-
-export interface AnalysisHistoryItemDto {
-  id: string;
-  contentHash: string;
-  inputType: InputType;
-  language: string;
-  contentPreview: string;
-  contentLength: number;
-  tokenEstimate: number;
-  score: number;
-  counts: SeverityCounts;
-  engineVersion: string;
-  cacheHit: boolean;
-  mode: AnalysisMode;
-  aiStatus: AiStatus;
-  fallbackReason: FallbackReason;
-  aiProvider: string | null;
-  aiModel: string | null;
-  createdAt: string;
-}
-
-export interface PaginatedHistoryResponseDto {
-  items: AnalysisHistoryItemDto[];
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-}
-
-export interface ApiErrorResponseDto {
-  error: {
-    code: string;
-    message: string;
-    details?: unknown;
-  };
 }
