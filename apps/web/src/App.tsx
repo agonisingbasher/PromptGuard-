@@ -119,20 +119,30 @@ export function App() {
     setError(null);
   };
 
-  const handleAnalyze = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleFileUpload = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    setContent(text.slice(0, 200000));
+    event.target.value = "";
+  };
+
+  const handleAnalyze = async (e?: React.FormEvent, modeOverride?: AnalysisMode) => {
+    e?.preventDefault();
+    const effectiveMode = modeOverride ?? mode;
+    if (modeOverride) setMode(modeOverride);
     setError(null);
     setCopied(false);
 
     if (!content.trim()) {
-      setError(t.emptyContentError);
+      setError({ message: t.emptyContentError, technical: null, code: null });
       return;
     }
 
-    const useAi = mode !== "deterministic";
+    const useAi = effectiveMode !== "deterministic";
     const needsConsent = useAi;
     if (needsConsent && !consentExternalAi) {
-      setError(t.consentRequiredError);
+      setError({ message: t.consentRequiredError, technical: null, code: null });
       return;
     }
 
@@ -144,7 +154,7 @@ export function App() {
         content,
         useAi,
         consentExternalAi,
-        ...(mode === "byok"
+        ...(effectiveMode === "byok"
           ? {
               byokProvider,
               byokModel: byokModel.trim() || undefined,
@@ -166,7 +176,6 @@ export function App() {
       }
       requestAnimationFrame(() => errorRef.current?.focus());
     } finally {
-      setByokKey("");
       setLoading(false);
     }
   };
@@ -216,7 +225,7 @@ export function App() {
       <a className="pg-skip-link" href="#conteudo">{t.skipToContent}</a>
       <header className="border-b border-slate-800 bg-slate-900/80">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-          <div className="min-w-0">
+          <div className="pg-brand"><div className="pg-logo" aria-hidden="true">PG</div><div className="pg-brand-copy">
             <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
               {t.appTitle}
             </h1>
@@ -239,13 +248,23 @@ export function App() {
         </div>
       </header>
 
-      {IS_STATIC_DEMO && (         <section className="mx-auto mt-6 w-full max-w-6xl px-4" aria-label={STATIC_DEMO_NOTICE[lang].title}>           <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 sm:p-5">             <h2 className="text-base font-semibold text-emerald-200">{STATIC_DEMO_NOTICE[lang].title}</h2>             <p className="mt-2 text-sm leading-6 text-slate-200">{STATIC_DEMO_NOTICE[lang].body}</p>             <a className="mt-3 inline-block text-sm font-medium text-emerald-300 underline underline-offset-4 hover:text-emerald-200" href="https://github.com/agonisingbasher/PromptGuard-" target="_blank" rel="noreferrer">               {STATIC_DEMO_NOTICE[lang].repo} ↗             </a>           </div>         </section>       )}       <main id="conteudo" tabIndex={-1} className="pg-main">
+      {IS_STATIC_DEMO && (
+          <section className="pg-notice" aria-labelledby="pg-notice-title">
+            <span className="pg-notice-mark" aria-hidden="true">i</span>
+            <div>
+              <h2 id="pg-notice-title">{STATIC_DEMO_NOTICE[lang].title}</h2>
+              <p>{t.staticNoticeText}</p>
+              <p className="pg-notice-detail">{STATIC_DEMO_NOTICE[lang].body}</p>
+            </div>
+            <a className="pg-text-link" href="https://github.com/agonisingbasher/PromptGuard-" target="_blank" rel="noreferrer">{t.repositoryLink}</a>
+          </section>
+        )}       <main id="conteudo" tabIndex={-1} className="pg-main">
         <section className="min-w-0 space-y-4 lg:col-span-2" aria-labelledby="editor-section-heading">
           <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
             <h2 id="editor-section-heading" className="text-sm font-semibold text-slate-200">
               {t.examplesHeading}
             </h2>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="pg-examples">
               {QUICK_EXAMPLES.map((sample) => (
                 <button
                   key={sample.id}
@@ -260,14 +279,14 @@ export function App() {
           </div>
 
           <form
-            onSubmit={handleAnalyze}
+            onSubmit={(event) => void handleAnalyze(event)}
             className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/60 p-4"
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className="flex flex-col gap-1.5 text-sm">
                 <span className="font-medium text-slate-200">{t.inputTypeLabel}</span>
                 <select
-                  value={inputType}
+                  id="pg-input-type" value={inputType}
                   onChange={(e) => setInputType(e.target.value as InputType)}
                   className="min-h-[44px] rounded-md border border-slate-700 bg-slate-950 px-3 text-slate-100"
                 >
@@ -282,7 +301,7 @@ export function App() {
                 <span className="font-medium text-slate-200">{t.languageFieldLabel}</span>
                 <input
                   type="text"
-                  value={language}
+                  id="pg-language-hint" value={language}
                   onChange={(e) => setLanguage(e.target.value)}
                   className="min-h-[44px] rounded-md border border-slate-700 bg-slate-950 px-3 text-slate-100"
                 />
@@ -333,12 +352,12 @@ export function App() {
 
             {mode === "byok" && (
               <div className="space-y-3 rounded-lg border border-sky-900/60 bg-slate-950 p-3">
-                <p className="text-xs text-sky-200">{IS_STATIC_DEMO ? STATIC_DEMO_NOTICE[lang].body : t.byokNotice}</p>
+                <p className="text-xs text-sky-200">{IS_STATIC_DEMO ? t.byokNoticeStatic : t.byokNoticeServer}</p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <label className="flex flex-col gap-1 text-xs">
                     <span>{t.byokProviderLabel}</span>
                     <select
-                      value={byokProvider}
+                      id="pg-byok-provider" value={byokProvider}
                       onChange={(e) => handleProviderChange(e.target.value as ByokProvider)}
                       className="min-h-[44px] rounded-md border border-slate-700 bg-slate-900 px-2 text-sm text-slate-100"
                     >
@@ -354,7 +373,7 @@ export function App() {
                     <span>{t.byokModelLabel}</span>
                     <input
                       type="text"
-                      value={byokModel}
+                      id="pg-byok-model" aria-describedby="pg-byok-model-help" list="pg-byok-model-suggestions" autoComplete="off" spellCheck={false} value={byokModel}
                       onChange={(e) => setByokModel(e.target.value)}
                       className="min-h-[44px] rounded-md border border-slate-700 bg-slate-900 px-2 text-sm text-slate-100"
                     />
@@ -366,7 +385,7 @@ export function App() {
                     <input
                       type="password"
                       autoComplete="off"
-                      value={byokKey}
+                      id="pg-byok-key" spellCheck={false} value={byokKey}
                       onChange={(e) => setByokKey(e.target.value)}
                       placeholder={t.byokKeyPlaceholder}
                       className="min-h-[44px] rounded-md border border-slate-700 bg-slate-900 px-2 text-sm text-slate-100"
@@ -397,7 +416,8 @@ export function App() {
               </div>
             )}
 
-            <div className="flex flex-wrap gap-3">
+            <p className="sr-only" role="status" aria-live="polite">{loading ? t.analyzingButton : result ? fillTemplate(t.resultSummary, { score: result.score, count: result.findings.length }) : copied ? t.copiedFeedback : ""}</p>
+            <div className="pg-actions">
               <button
                 type="submit"
                 disabled={loading}
@@ -458,7 +478,8 @@ export function App() {
                       className="min-h-[44px] rounded-md border border-slate-700 px-3 text-xs text-slate-200 hover:bg-slate-800"
                     >
                       {t.downloadReportButton}
-                    </button>
+                  </button>
+                  {copied ? <span className="pg-copied" role="status">{t.copiedFeedback}</span> : null}
                     {copied ? <span className="pg-copied" role="status">{t.copiedFeedback}</span> : null}
                   </div>
                 </div>
@@ -607,7 +628,9 @@ export function App() {
             </ul>
           )}
         </aside>
+        </div>
       </main>
+      <footer className="pg-footer"><p>{t.footerText}</p><nav aria-label="PromptGuard"><a href="https://github.com/agonisingbasher/PromptGuard-" target="_blank" rel="noreferrer">{t.repositoryLink}</a><a href="https://agonisingbasher.github.io/personal-website/?lang=pt-BR" target="_blank" rel="noreferrer">{t.portfolioLink}</a></nav></footer>
       <footer className="pg-footer">
         <p>{t.footerText}</p>
         <nav aria-label="PromptGuard">
