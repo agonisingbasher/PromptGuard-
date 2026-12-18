@@ -1,23 +1,42 @@
-import type { FallbackReason, InputType, Lang, Severity } from "./types";
+import type { FallbackReason, InputType, Lang, ProviderErrorCode, Severity } from "./types";
 
 export interface UiDictionary {
   appTitle: string;
   appSubtitle: string;
   languageLabel: string;
+  skipToContent: string;
+  staticNoticeTitle: string;
+  staticNoticeText: string;
+  repositoryLink: string;
+  portfolioLink: string;
+  stepInput: string;
+  stepMode: string;
+  stepResult: string;
+  footerText: string;
   examplesHeading: string;
   inputTypeLabel: string;
   languageFieldLabel: string;
   editorLabel: string;
   editorPlaceholder: string;
+  editorHelp: string;
+  charactersLabel: string;
+  uploadButton: string;
   modeHeading: string;
   modeDeterministic: string;
   modeServerAi: string;
   modeByok: string;
+  modeDeterministicDesc: string;
+  modeServerAiDesc: string;
+  modeByokDesc: string;
+  serverUnavailableBadge: string;
   byokProviderLabel: string;
   byokKeyLabel: string;
   byokKeyPlaceholder: string;
   byokModelLabel: string;
-  byokNotice: string;
+  byokModelHelp: string;
+  byokClearKey: string;
+  byokNoticeStatic: string;
+  byokNoticeServer: string;
   consentLabel: string;
   consentRequiredError: string;
   analyzeButton: string;
@@ -28,7 +47,13 @@ export interface UiDictionary {
   copiedFeedback: string;
   emptyContentError: string;
   genericError: string;
+  errorHeading: string;
+  errorTechnicalLabel: string;
+  useDeterministicButton: string;
   resultHeading: string;
+  resultEmpty: string;
+  resultSummary: string;
+  scoreAriaLabel: string;
   scoreLabel: string;
   tokensLabel: string;
   cacheHitBadge: string;
@@ -46,6 +71,7 @@ export interface UiDictionary {
   sourceDeterministic: string;
   sourceAi: string;
   sourceMerged: string;
+  lineLabel: string;
   historyHeading: string;
   historyEmpty: string;
   historyRefresh: string;
@@ -53,6 +79,7 @@ export interface UiDictionary {
   inputTypes: Record<InputType, string>;
   severities: Record<Severity, string>;
   fallbackReasons: Record<Exclude<FallbackReason, null>, string>;
+  providerErrors: Record<ProviderErrorCode, string>;
 }
 
 export const TRANSLATIONS: Record<Lang, UiDictionary> = {
@@ -60,6 +87,15 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
     appTitle: "PromptGuard",
     appSubtitle: "Analisador híbrido de código JS/TS/SQL, Dockerfile e prompts com motor determinístico e IA opcional.",
     languageLabel: "Idioma da interface",
+    skipToContent: "Pular para o conteúdo",
+    staticNoticeTitle: "Demo pública no GitHub Pages",
+    staticNoticeText: "O motor determinístico roda no seu navegador, sem chave. A IA do servidor fica desativada nesta página estática; no BYOK, a chamada vai direto do navegador ao provedor e a chave nunca é salva.",
+    repositoryLink: "Ver repositório",
+    portfolioLink: "Portfólio do Felipe",
+    stepInput: "Conteúdo",
+    stepMode: "Modo de análise",
+    stepResult: "Resultado",
+    footerText: "PromptGuard — inspeção local primeiro; IA só com consentimento e sem persistir chaves.",
     examplesHeading: "Exemplos prontos (1 clique)",
     inputTypeLabel: "Tipo de entrada",
     languageFieldLabel: "Linguagem / formato",
@@ -136,6 +172,15 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
     appTitle: "PromptGuard",
     appSubtitle: "Hybrid analyzer for JS/TS/SQL code, Dockerfiles, and prompts with a deterministic engine and optional AI.",
     languageLabel: "Interface language",
+    skipToContent: "Skip to content",
+    staticNoticeTitle: "Public GitHub Pages demo",
+    staticNoticeText: "The deterministic engine runs in your browser, with no key. Server AI is disabled on this static page; with BYOK, the call goes straight from your browser to the provider and the key is never saved.",
+    repositoryLink: "View repository",
+    portfolioLink: "Felipe's portfolio",
+    stepInput: "Content",
+    stepMode: "Analysis mode",
+    stepResult: "Result",
+    footerText: "PromptGuard — local inspection first; AI only with consent and without persisting keys.",
     examplesHeading: "Quick examples (1 click)",
     inputTypeLabel: "Input type",
     languageFieldLabel: "Language / format",
@@ -178,6 +223,7 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
     sourceDeterministic: "Deterministic",
     sourceAi: "AI",
     sourceMerged: "Merged",
+    lineLabel: "line {line}",
     historyHeading: "Recent history",
     historyEmpty: "No analyses recorded yet.",
     historyRefresh: "Refresh",
@@ -212,6 +258,15 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
     appTitle: "PromptGuard",
     appSubtitle: "Analizador híbrido de código JS/TS/SQL, Dockerfile y prompts con motor determinístico e IA opcional.",
     languageLabel: "Idioma de la interfaz",
+    skipToContent: "Saltar al contenido",
+    staticNoticeTitle: "Demo pública en GitHub Pages",
+    staticNoticeText: "El motor determinista se ejecuta en tu navegador, sin clave. La IA del servidor está desactivada en esta página estática; con BYOK, la llamada va directa del navegador al proveedor y la clave nunca se guarda.",
+    repositoryLink: "Ver repositorio",
+    portfolioLink: "Portafolio de Felipe",
+    stepInput: "Contenido",
+    stepMode: "Modo de análisis",
+    stepResult: "Resultado",
+    footerText: "PromptGuard — inspección local primero; IA solo con consentimiento y sin persistir claves.",
     examplesHeading: "Ejemplos rápidos (1 clic)",
     inputTypeLabel: "Tipo de entrada",
     languageFieldLabel: "Lenguaje / formato",
@@ -288,6 +343,15 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
     appTitle: "PromptGuard",
     appSubtitle: "Analyseur hybride de code JS/TS/SQL, Dockerfile et prompts avec moteur déterministe et IA optionnelle.",
     languageLabel: "Langue de l'interface",
+    skipToContent: "Aller au contenu",
+    staticNoticeTitle: "Démo publique sur GitHub Pages",
+    staticNoticeText: "Le moteur déterministe tourne dans votre navigateur, sans clé. L'IA du serveur est désactivée sur cette page statique ; en BYOK, l'appel va directement du navigateur au fournisseur et la clé n'est jamais enregistrée.",
+    repositoryLink: "Voir le dépôt",
+    portfolioLink: "Portfolio de Felipe",
+    stepInput: "Contenu",
+    stepMode: "Mode d'analyse",
+    stepResult: "Résultat",
+    footerText: "PromptGuard — inspection locale d'abord ; IA uniquement avec consentement et sans persister les clés.",
     examplesHeading: "Exemples rapides (1 clic)",
     inputTypeLabel: "Type d'entrée",
     languageFieldLabel: "Langage / format",
