@@ -247,9 +247,7 @@ function maskSecrets(text: string, ownKey: string): string {   let masked = ownK
     const data = asRecord(await response.json().catch(() => null));
     if (!response.ok) {
       const error = asRecord(data?.error);
-      throw new Error(
-        cleanText(error?.message, 300) || `AI provider request failed (${response.status}).`
-      );
+      const safeMessage = maskSecrets(cleanText(error?.message, 300) || `AI provider request failed (${response.status}).`); throw new ProviderError({ code: classifyProviderError(response.status, safeMessage), message: safeMessage, provider, model, status: response.status, retryAfter: response.headers.get("retry-after") ?? undefined });
     }
     let text = "";
     if (provider === "anthropic") {
