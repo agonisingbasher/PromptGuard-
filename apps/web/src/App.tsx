@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { fetchAnalysisById, fetchHistory, runAnalysis } from "./api";
+import { fetchAnalysisById, fetchHistory, IS_STATIC_DEMO, runAnalysis } from "./api";
 import { QUICK_EXAMPLES } from "./examples";
-import { TRANSLATIONS } from "./i18n";
+import { STATIC_DEMO_NOTICE, TRANSLATIONS } from "./i18n";
 import type {
   AnalysisHistoryItemDto,
   AnalysisMode,
@@ -205,7 +205,7 @@ export function App() {
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-3">
+      {IS_STATIC_DEMO && (         <section className="mx-auto mt-6 w-full max-w-6xl px-4" aria-label={STATIC_DEMO_NOTICE[lang].title}>           <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 sm:p-5">             <h2 className="text-base font-semibold text-emerald-200">{STATIC_DEMO_NOTICE[lang].title}</h2>             <p className="mt-2 text-sm leading-6 text-slate-200">{STATIC_DEMO_NOTICE[lang].body}</p>             <a className="mt-3 inline-block text-sm font-medium text-emerald-300 underline underline-offset-4 hover:text-emerald-200" href="https://github.com/agonisingbasher/PromptGuard-" target="_blank" rel="noreferrer">               {STATIC_DEMO_NOTICE[lang].repo} ↗             </a>           </div>         </section>       )}       <main className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-3">
         <section className="min-w-0 space-y-4 lg:col-span-2" aria-labelledby="editor-section-heading">
           <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
             <h2 id="editor-section-heading" className="text-sm font-semibold text-slate-200">
@@ -281,7 +281,7 @@ export function App() {
                 <input
                   type="radio"
                   name="mode"
-                  checked={mode === "server-ai"}
+                  checked={mode === "server-ai"} disabled={IS_STATIC_DEMO}
                   onChange={() => handleModeChange("server-ai")}
                 />
                 <span>{t.modeServerAi}</span>
@@ -299,7 +299,7 @@ export function App() {
 
             {mode === "byok" && (
               <div className="space-y-3 rounded-lg border border-sky-900/60 bg-slate-950 p-3">
-                <p className="text-xs text-sky-200">{t.byokNotice}</p>
+                <p className="text-xs text-sky-200">{IS_STATIC_DEMO ? STATIC_DEMO_NOTICE[lang].body : t.byokNotice}</p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <label className="flex flex-col gap-1 text-xs">
                     <span>{t.byokProviderLabel}</span>
