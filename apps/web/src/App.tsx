@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { fetchAnalysisById, fetchHistory, IS_STATIC_DEMO, runAnalysis } from "./api";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { fetchAnalysisById, fetchHistory, IS_STATIC_DEMO, ProviderError, runAnalysis } from "./api";
 import { QUICK_EXAMPLES } from "./examples";
 import { STATIC_DEMO_NOTICE, TRANSLATIONS } from "./i18n";
 import type {
@@ -38,6 +38,21 @@ const SEVERITY_BADGE_CLASSES: Record<Severity, string> = {
   info: "bg-slate-800 text-slate-200 border-slate-600"
 };
 
+const BYOK_MODEL_SUGGESTIONS: Record<ByokProvider, string[]> = {
+  groq: ["openai/gpt-oss-120b", "openai/gpt-oss-20b"],
+  openai: ["gpt-4o-mini"],
+  anthropic: ["claude-3-5-haiku-latest"],
+  google: ["gemini-2.0-flash"],
+  openrouter: ["meta-llama/llama-3.3-70b-instruct:free"]
+};
+
+function fillTemplate(template: string, values: Record<string, string | number>): string {
+  return Object.entries(values).reduce(
+    (text, [key, value]) => text.replaceAll("{" + key + "}", String(value)),
+    template
+  );
+}
+
 export function App() {
   const [lang, setLang] = useState<Lang>(getInitialLang);
   const t = TRANSLATIONS[lang];
@@ -55,10 +70,12 @@ export function App() {
 
 
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ message: string; technical: string | null; code: string | null } | null>(null);
   const [copied, setCopied] = useState(false);
   const [result, setResult] = useState<AnalysisResponseDto | null>(null);
   const [history, setHistory] = useState<AnalysisHistoryItemDto[]>([]);
+  const resultHeadingRef = useRef<HTMLHeadingElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -136,9 +153,18 @@ export function App() {
           : {})
       });
       setResult(response);
+      if (effectiveMode === "byok") setByokKey("");
+      requestAnimationFrame(() => resultHeadingRef.current?.focus());
       void loadHistory();
     } catch (err) {
-      setError(err instanceof Error ? err.message : t.genericError);
+      if (err instanceof ProviderError) {
+        if (err.code === "auth" || err.code === "model_access") setByokKey("");
+        const technicalParts = [err.provider, err.model, err.status ? "HTTP " + err.status : null, err.retryAfter ? "Retry-After: " + err.retryAfter : null, err.message].filter(Boolean);
+        setError({ message: t.providerErrors[err.code], technical: technicalParts.join(" · "), code: err.code });
+      } else {
+        setError({ message: err instanceof Error ? err.message : t.genericError, technical: null, code: null });
+      }
+      requestAnimationFrame(() => errorRef.current?.focus());
     } finally {
       setByokKey("");
       setLoading(false);
@@ -152,7 +178,14 @@ export function App() {
       const item = await fetchAnalysisById(id);
       setResult(item);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t.genericError);
+      if (err instanceof ProviderError) {
+        if (err.code === "auth" || err.code === "model_access") setByokKey("");
+        const technicalParts = [err.provider, err.model, err.status ? "HTTP " + err.status : null, err.retryAfter ? "Retry-After: " + err.retryAfter : null, err.message].filter(Boolean);
+        setError({ message: t.providerErrors[err.code], technical: technicalParts.join(" · "), code: err.code });
+      } else {
+        setError({ message: err instanceof Error ? err.message : t.genericError, technical: null, code: null });
+      }
+      requestAnimationFrame(() => errorRef.current?.focus());
     } finally {
       setLoading(false);
     }
@@ -179,7 +212,8 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="pg-shell">
+      <a className="pg-skip-link" href="#conteudo">{t.skipToContent}</a>
       <header className="border-b border-slate-800 bg-slate-900/80">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
           <div className="min-w-0">
@@ -205,7 +239,7 @@ export function App() {
         </div>
       </header>
 
-      {IS_STATIC_DEMO && (         <section className="mx-auto mt-6 w-full max-w-6xl px-4" aria-label={STATIC_DEMO_NOTICE[lang].title}>           <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 sm:p-5">             <h2 className="text-base font-semibold text-emerald-200">{STATIC_DEMO_NOTICE[lang].title}</h2>             <p className="mt-2 text-sm leading-6 text-slate-200">{STATIC_DEMO_NOTICE[lang].body}</p>             <a className="mt-3 inline-block text-sm font-medium text-emerald-300 underline underline-offset-4 hover:text-emerald-200" href="https://github.com/agonisingbasher/PromptGuard-" target="_blank" rel="noreferrer">               {STATIC_DEMO_NOTICE[lang].repo} ↗             </a>           </div>         </section>       )}       <main className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-6 lg:grid-cols-3">
+      {IS_STATIC_DEMO && (         <section className="mx-auto mt-6 w-full max-w-6xl px-4" aria-label={STATIC_DEMO_NOTICE[lang].title}>           <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 sm:p-5">             <h2 className="text-base font-semibold text-emerald-200">{STATIC_DEMO_NOTICE[lang].title}</h2>             <p className="mt-2 text-sm leading-6 text-slate-200">{STATIC_DEMO_NOTICE[lang].body}</p>             <a className="mt-3 inline-block text-sm font-medium text-emerald-300 underline underline-offset-4 hover:text-emerald-200" href="https://github.com/agonisingbasher/PromptGuard-" target="_blank" rel="noreferrer">               {STATIC_DEMO_NOTICE[lang].repo} ↗             </a>           </div>         </section>       )}       <main id="conteudo" tabIndex={-1} className="pg-main">
         <section className="min-w-0 space-y-4 lg:col-span-2" aria-labelledby="editor-section-heading">
           <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
             <h2 id="editor-section-heading" className="text-sm font-semibold text-slate-200">
@@ -347,7 +381,7 @@ export function App() {
                   type="checkbox"
                   checked={consentExternalAi}
                   onChange={(e) => setConsentExternalAi(e.target.checked)}
-                  className="mt-1"
+                  className="pg-radio"
                 />
                 <span>{t.consentLabel}</span>
               </label>
@@ -425,6 +459,7 @@ export function App() {
                     >
                       {t.downloadReportButton}
                     </button>
+                    {copied ? <span className="pg-copied" role="status">{t.copiedFeedback}</span> : null}
                   </div>
                 </div>
 
@@ -468,7 +503,7 @@ export function App() {
                         key={`${finding.ruleId}-${idx}`}
                         className="space-y-2 rounded-lg border border-slate-800 bg-slate-950 p-3"
                       >
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="pg-finding-head">
                           <span
                             className={`rounded border px-2 py-0.5 text-xs font-medium ${SEVERITY_BADGE_CLASSES[finding.severity]}`}
                           >
@@ -486,7 +521,7 @@ export function App() {
                             </span>
                           )}
                           {finding.line !== null && (
-                            <span className="text-xs text-slate-400">
+                            <span className="pg-finding-source">
                               L{finding.line}
                               {finding.col !== null ? `:${finding.col}` : ""}
                             </span>
@@ -573,6 +608,13 @@ export function App() {
           )}
         </aside>
       </main>
+      <footer className="pg-footer">
+        <p>{t.footerText}</p>
+        <nav aria-label="PromptGuard">
+          <a href="https://github.com/agonisingbasher/PromptGuard-" target="_blank" rel="noreferrer">{t.repositoryLink}</a>
+          <a href="https://agonisingbasher.github.io/personal-website/?lang=pt-BR" target="_blank" rel="noreferrer">{t.portfolioLink}</a>
+        </nav>
+      </footer>
     </div>
   );
 }
