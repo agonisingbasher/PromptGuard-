@@ -49,7 +49,7 @@ export interface SeverityCounts {
   medium: number;
   low: number;
   info: number;
-}
+} export interface TokenEstimate { estimatedTokens: number; heuristic: string; limitations: string; } export interface AnalysisEngineInput { content: string; inputType: InputType; language?: string; } export interface AnalysisEngineResult { engineVersion: string; inputType: InputType; language: string; contentLength: number; tokenEstimate: TokenEstimate; score: number; scoreFormula: string; counts: SeverityCounts; findings: Finding[]; }
 
 export interface Finding {
   ruleId: string;
