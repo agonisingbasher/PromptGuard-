@@ -69,7 +69,7 @@ function parseAiFindings(raw: string): Finding[] {
     const title = cleanText(row.title, 160);
     if (!title) continue;
     findings.push({
-      id: `ai-${findings.length + 1}`,
+      
       ruleId: "byok-ai",
       title,
       category: CATEGORIES.includes(row.category as FindingCategory)
