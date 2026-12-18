@@ -319,7 +319,7 @@ export function App() {
                 placeholder={t.editorPlaceholder}
                 className="pg-editor"
               />
-            <p id="pg-editor-help" className="pg-help">{t.editorHelp}</p><p className="pg-characters">{content.length} {t.charactersLabel}</p></div>
+            <p id="pg-editor-help" className="pg-help">{t.editorHelp}</p><p className="pg-characters">{content.length} {t.charactersLabel}</p>
 
             <fieldset className="pg-mode-fieldset">
               <legend className="pg-legend"><span className="pg-step-number">02</span> {t.stepMode}</legend>
@@ -579,7 +579,7 @@ export function App() {
                       </article>
                     ))
                   )}
-                </div>)}</section></section></section>
+                </div></section>)}</section></section>
 
         <aside
           aria-labelledby="history-heading" className="pg-panel pg-history"
