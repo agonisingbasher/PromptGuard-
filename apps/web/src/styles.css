@@ -25,7 +25,7 @@
   }
 }
 
-#root { overflow-wrap: anywhere; } .pg-mode-copy{display:flex;flex-direction:column;gap:.2rem}.pg-mode-copy small{color:var(--pg-muted);font-size:.82rem;line-height:1.45}.pg-mode-copy em{align-self:flex-start}button.pg-input{cursor:pointer;text-align:center}.pg-characters{color:var(--pg-muted);font-size:.82rem}
+#root { overflow-wrap: anywhere; } .pg-mode-copy{display:flex;flex-direction:column;gap:.2rem}.pg-mode-copy small{color:var(--pg-muted);font-size:.82rem;line-height:1.45}.pg-mode-copy em{align-self:flex-start}button.pg-input{cursor:pointer;text-align:center}.pg-characters{color:var(--pg-muted);font-size:.82rem}section:has(>h2#examples-heading)>div{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}section:has(>h2#examples-heading) button{width:auto;flex:1 1 10rem;border-radius:999px}
 main > *, input, select, textarea { min-width: 0; max-width: 100%; }
 
 
