@@ -159,6 +159,19 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
     historyEmpty: "Nenhuma análise registrada ainda.",
     historyRefresh: "Atualizar",
     openHistoryItem: "Abrir",
+    providerErrors: {
+      auth: "O provedor recusou a chave. Confira se ela foi copiada inteira, sem espaços, e se pertence ao provedor selecionado.",
+      model_access: "Sua conta não tem acesso a este modelo. Troque para um modelo disponível na sua conta — no Groq, use openai/gpt-oss-120b ou openai/gpt-oss-20b.",
+      model_not_found: "Este modelo não existe mais ou foi descontinuado pelo provedor. No Groq, use openai/gpt-oss-120b ou openai/gpt-oss-20b.",
+      rate_limit: "Limite de requisições ou quota do provedor atingido. Aguarde um pouco e tente de novo; o motor determinístico continua disponível.",
+      bad_request: "O provedor recusou a requisição. Confira o modelo informado e reduza o conteúdo se ele estiver muito grande.",
+      provider_unavailable: "O provedor está instável ou indisponível agora. Tente novamente em alguns minutos.",
+      network: "Não foi possível alcançar o provedor a partir do navegador. Confira a conexão e tente de novo.",
+      timeout: "O provedor demorou demais para responder. Tente novamente ou use o motor determinístico.",
+      invalid_json: "A IA respondeu fora do formato esperado. Tente novamente; se persistir, troque de modelo.",
+      validation_failed: "A resposta da IA não passou na validação dos achados. Tente novamente ou use outro modelo.",
+      unknown: "O provedor retornou um erro inesperado. Tente novamente ou use o motor determinístico."
+    },
     inputTypes: {
       code: "Código JS/TS",
       sql: "SQL",
@@ -261,6 +274,19 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
     historyEmpty: "No analyses recorded yet.",
     historyRefresh: "Refresh",
     openHistoryItem: "Open",
+    providerErrors: {
+      auth: "The provider rejected the key. Check that it was copied in full, with no spaces, and that it belongs to the selected provider.",
+      model_access: "Your account does not have access to this model. Switch to a model available on your account — on Groq, use openai/gpt-oss-120b or openai/gpt-oss-20b.",
+      model_not_found: "This model no longer exists or was decommissioned by the provider. On Groq, use openai/gpt-oss-120b or openai/gpt-oss-20b.",
+      rate_limit: "Provider rate limit or quota reached. Wait a bit and try again; the deterministic engine is still available.",
+      bad_request: "The provider rejected the request. Check the model name and shorten the content if it is very large.",
+      provider_unavailable: "The provider is unstable or unavailable right now. Try again in a few minutes.",
+      network: "The browser could not reach the provider. Check your connection and try again.",
+      timeout: "The provider took too long to respond. Try again or use the deterministic engine.",
+      invalid_json: "The AI replied outside the expected format. Try again; if it persists, switch models.",
+      validation_failed: "The AI response did not pass findings validation. Try again or use another model.",
+      unknown: "The provider returned an unexpected error. Try again or use the deterministic engine."
+    },
     inputTypes: {
       code: "JS/TS Code",
       sql: "SQL",
@@ -363,6 +389,19 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
     historyEmpty: "Aún no hay análisis registrados.",
     historyRefresh: "Actualizar",
     openHistoryItem: "Abrir",
+    providerErrors: {
+      auth: "El proveedor rechazó la clave. Comprueba que se copió completa, sin espacios, y que pertenece al proveedor seleccionado.",
+      model_access: "Tu cuenta no tiene acceso a este modelo. Cambia a un modelo disponible en tu cuenta: en Groq, usa openai/gpt-oss-120b u openai/gpt-oss-20b.",
+      model_not_found: "Este modelo ya no existe o el proveedor lo descontinuó. En Groq, usa openai/gpt-oss-120b u openai/gpt-oss-20b.",
+      rate_limit: "Se alcanzó el límite de solicitudes o la cuota del proveedor. Espera un poco e inténtalo de nuevo; el motor determinista sigue disponible.",
+      bad_request: "El proveedor rechazó la solicitud. Comprueba el modelo indicado y acorta el contenido si es muy grande.",
+      provider_unavailable: "El proveedor está inestable o no disponible ahora. Inténtalo de nuevo en unos minutos.",
+      network: "El navegador no pudo llegar al proveedor. Comprueba tu conexión e inténtalo de nuevo.",
+      timeout: "El proveedor tardó demasiado en responder. Inténtalo de nuevo o usa el motor determinista.",
+      invalid_json: "La IA respondió fuera del formato esperado. Inténtalo de nuevo; si persiste, cambia de modelo.",
+      validation_failed: "La respuesta de la IA no superó la validación de hallazgos. Inténtalo de nuevo o usa otro modelo.",
+      unknown: "El proveedor devolvió un error inesperado. Inténtalo de nuevo o usa el motor determinista."
+    },
     inputTypes: {
       code: "Código JS/TS",
       sql: "SQL",
@@ -465,6 +504,19 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
     historyEmpty: "Aucune analyse enregistrée pour le moment.",
     historyRefresh: "Actualiser",
     openHistoryItem: "Ouvrir",
+    providerErrors: {
+      auth: "Le fournisseur a refusé la clé. Vérifiez qu'elle a été copiée en entier, sans espaces, et qu'elle appartient au fournisseur sélectionné.",
+      model_access: "Votre compte n'a pas accès à ce modèle. Choisissez un modèle disponible sur votre compte : chez Groq, utilisez openai/gpt-oss-120b ou openai/gpt-oss-20b.",
+      model_not_found: "Ce modèle n'existe plus ou a été retiré par le fournisseur. Chez Groq, utilisez openai/gpt-oss-120b ou openai/gpt-oss-20b.",
+      rate_limit: "Limite de requêtes ou quota du fournisseur atteint. Attendez un peu et réessayez ; le moteur déterministe reste disponible.",
+      bad_request: "Le fournisseur a refusé la requête. Vérifiez le nom du modèle et raccourcissez le contenu s'il est très grand.",
+      provider_unavailable: "Le fournisseur est instable ou indisponible pour le moment. Réessayez dans quelques minutes.",
+      network: "Le navigateur n'a pas pu joindre le fournisseur. Vérifiez votre connexion et réessayez.",
+      timeout: "Le fournisseur a mis trop de temps à répondre. Réessayez ou utilisez le moteur déterministe.",
+      invalid_json: "L'IA a répondu hors du format attendu. Réessayez ; si cela persiste, changez de modèle.",
+      validation_failed: "La réponse de l'IA n'a pas passé la validation des constats. Réessayez ou utilisez un autre modèle.",
+      unknown: "Le fournisseur a renvoyé une erreur inattendue. Réessayez ou utilisez le moteur déterministe."
+    },
     inputTypes: {
       code: "Code JS/TS",
       sql: "SQL",
