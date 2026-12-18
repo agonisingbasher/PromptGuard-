@@ -266,7 +266,7 @@ function maskSecrets(text: string, ownKey: string): string {   let masked = ownK
       text = cleanText(asRecord(asRecord(choices[0])?.message)?.content, 30000);
     }
     if (!text) throw new ProviderError({ code: "invalid_json", message: "The AI provider returned an empty response.", provider, model });
-    return parseAiFindings(text);
+    return parseAiFindings(text, provider, model);
   } catch (error) {
     if (error instanceof ProviderError) throw error;
     if (error instanceof DOMException && error.name === "AbortError") {
