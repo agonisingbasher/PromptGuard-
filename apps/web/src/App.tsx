@@ -263,7 +263,7 @@ export function App() {
         <section className="min-w-0 space-y-4 lg:col-span-2" aria-labelledby="editor-section-heading">
           <div className="pg-panel pg-examples-panel">
             <h2 id="editor-section-heading" className="text-sm font-semibold text-slate-200">
-              {t.examplesHeading}
+              <span className="pg-step-number">01</span> {t.stepInput} · {t.examplesHeading}
             </h2>
             <div className="pg-examples">
               {QUICK_EXAMPLES.map((sample) => (
@@ -319,7 +319,7 @@ export function App() {
                 placeholder={t.editorPlaceholder}
                 className="pg-editor"
               />
-            <p id="pg-editor-help" className="pg-help">{t.editorHelp}</p><p className="pg-characters">{content.length} {t.charactersLabel}</p>
+            <p id="pg-editor-help" className="pg-help">{t.editorHelp}</p><p className="pg-characters">{fillTemplate(t.charactersLabel, { count: content.length })}</p>
 
             <fieldset className="pg-mode-fieldset">
               <legend className="pg-legend"><span className="pg-step-number">02</span> {t.stepMode}</legend>
