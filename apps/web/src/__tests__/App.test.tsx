@@ -1,8 +1,9 @@
 import { act } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
+import { QUICK_EXAMPLES } from "../examples";
 
 describe("PromptGuard Web App", () => {
   beforeEach(() => {
@@ -13,14 +14,57 @@ describe("PromptGuard Web App", () => {
   it("selects language profiles and switches input formats", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ items: [] }), {status: 200}));
     await act(async () => { render(<App />); });
-    const select = screen.getByLabelText(/Linguagem \/ formato/i);
-    for (const [id, label] of [["csharp", "C# / .NET"], ["python", "Python"], ["php", "PHP"], ["go", "Go"], ["angular", "Angular"], ["vue", "Vue"]]) {
-      expect(screen.getByRole("option", {name: label})).toBeInTheDocument();
-      fireEvent.click(screen.getByRole("button", {name: label}));
-      expect(select).toHaveValue(id);
+    const types = screen.getByRole("group", { name: "Tipo de entrada" });
+    expect(within(types).getAllByRole("button")).toHaveLength(4);
+    const profiles = screen.getByRole("group", { name: "Linguagem / formato" });
+    const examples = screen.getByRole("group", { name: "Exemplos" });
+    const editor = screen.getByRole("textbox");
+    const next = within(examples).getByRole("button", { name: /Próxima/ });
+    const previous = within(examples).getByRole("button", { name: /Anterior/ });
+    expect(previous).toBeDisabled();
+    const seen: string[] = [];
+    for (let page = 0; page < 3; page++) {
+      const pills = within(examples).getAllByRole("button", { pressed: false }).concat(within(examples).queryAllByRole("button", { pressed: true }));
+      expect(pills).toHaveLength(4);
+      for (const pill of pills) {
+        const label = pill.getAttribute("aria-label")!;
+        seen.push(label);
+        fireEvent.click(pill);
+        expect(pill).toHaveAttribute("aria-pressed", "true");
+        expect(editor).not.toHaveValue("");
+      }
+      if (page < 2) fireEvent.click(next);
     }
-    fireEvent.change(screen.getByLabelText(/Tipo de entrada/i), {target: {value: "sql"}});
-    expect(screen.getByLabelText(/Linguagem \/ formato/i)).toHaveValue("sql");
+    expect(new Set(seen).size).toBe(QUICK_EXAMPLES.length);
+    expect(next).toBeDisabled();
+    fireEvent.click(within(types).getByRole("button", { name: "SQL" }));
+    expect(within(types).getByRole("button", { name: "SQL" })).toHaveAttribute("aria-pressed", "true");
+    expect(profiles).not.toBeInTheDocument();
+    fireEvent.click(within(types).getByRole("button", { name: "Código" }));
+    const newProfiles = screen.getByRole("group", { name: "Linguagem / formato" });
+    fireEvent.click(within(newProfiles).getByRole("button", { name: "C# / .NET" }));
+    expect(within(newProfiles).getByRole("button", { name: "C# / .NET" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(within(newProfiles).getByRole("button", { name: /Próxima/ }));
+    fireEvent.click(within(newProfiles).getByRole("button", { name: "Vue" }));
+    expect(within(newProfiles).getByRole("button", { name: "Vue" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("moves to an uploaded file profile and clears example selection on edits", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({ items: [] }), {status: 200}));
+    await act(async () => { render(<App />); });
+    const examples = screen.getByRole("group", { name: "Exemplos" });
+    const sample = within(examples).getByRole("button", { name: "JavaScript / TypeScript" });
+    fireEvent.click(sample);
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "const x = 1;" } });
+    expect(sample).toHaveAttribute("aria-pressed", "false");
+    const file = new File(["print(1)"], "sample.py", {type: "text/plain"});
+    Object.defineProperty(file, "text", {value: async () => "print(1)"});
+    fireEvent.change(document.getElementById("pg-file")!, {target: {files: [file]}});
+    await waitFor(() => expect(screen.getByRole("textbox")).toHaveValue("print(1)"));
+    const profiles = screen.getByRole("group", {name: "Linguagem / formato"});
+    await waitFor(() => expect(within(profiles).getByRole("button", {name: "Python"})).toHaveAttribute("aria-pressed", "true"));
+    fireEvent.click(screen.getByRole("button", {name: "Limpar"}));
+    expect(screen.getByRole("textbox")).toHaveValue("");
   });
 
   it("carrega exemplo de 1 clique, executa análise e exibe resultado", async () => {

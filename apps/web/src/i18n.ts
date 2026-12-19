@@ -2,6 +2,14 @@ import type { FallbackReason, InputType, Lang, ProviderErrorCode, Severity } fro
 
 export interface UiDictionary {
   appTitle: string;
+  compactSubtitle: string;
+  compactDemoNotice: string;
+  showDetails: string;
+  hideDetails: string;
+  previousPage: string;
+  nextPage: string;
+  pageLabel: string;
+  otherLanguage: string;
   appSubtitle: string;
   languageLabel: string;
   skipToContent: string;
@@ -87,6 +95,14 @@ export interface UiDictionary {
 export const TRANSLATIONS: Record<Lang, UiDictionary> = {
   "pt-BR": {
     appTitle: "PromptGuard",
+    compactSubtitle: "Auditoria de código e IA",
+    compactDemoNotice: "Demo local · sem chave",
+    showDetails: "Detalhes",
+    hideDetails: "Ocultar",
+    previousPage: "Anterior",
+    nextPage: "Próxima",
+    pageLabel: "Página",
+    otherLanguage: "Outra",
     appSubtitle: "Analisador híbrido de código multilíngue e SQL, Dockerfile e prompts com motor determinístico e IA opcional.",
     languageLabel: "Idioma da interface",
     skipToContent: "Pular para o conteúdo",
@@ -98,7 +114,7 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
     stepMode: "Modo de análise",
     stepResult: "Resultado",
     footerText: "PromptGuard — inspeção local primeiro; IA só com consentimento e sem persistir chaves.",
-    examplesHeading: "Exemplos prontos (1 clique)",
+    examplesHeading: "Exemplos",
     inputTypeLabel: "Tipo de entrada",
     languageFieldLabel: "Linguagem / formato",
     genericLanguage: "Outra linguagem (segredos + IA)",
@@ -204,6 +220,14 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
   },
   "en": {
     appTitle: "PromptGuard",
+    compactSubtitle: "Code and AI auditing",
+    compactDemoNotice: "Local demo · no key",
+    showDetails: "Details",
+    hideDetails: "Hide",
+    previousPage: "Previous",
+    nextPage: "Next",
+    pageLabel: "Page",
+    otherLanguage: "Other",
     appSubtitle: "Hybrid analyzer for multi-language code and SQL, Dockerfiles, and prompts with a deterministic engine and optional AI.",
     languageLabel: "Interface language",
     skipToContent: "Skip to content",
@@ -215,7 +239,7 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
     stepMode: "Analysis mode",
     stepResult: "Result",
     footerText: "PromptGuard — local inspection first; AI only with consent and without persisting keys.",
-    examplesHeading: "Quick examples (1 click)",
+    examplesHeading: "Examples",
     inputTypeLabel: "Input type",
     languageFieldLabel: "Language / format",
     genericLanguage: "Other language (secrets + AI)",
@@ -321,6 +345,14 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
   },
   "es": {
     appTitle: "PromptGuard",
+    compactSubtitle: "Auditoría de código e IA",
+    compactDemoNotice: "Demo local · sin clave",
+    showDetails: "Detalles",
+    hideDetails: "Ocultar",
+    previousPage: "Anterior",
+    nextPage: "Siguiente",
+    pageLabel: "Página",
+    otherLanguage: "Otro",
     appSubtitle: "Analizador híbrido de código multilingüe y SQL, Dockerfile y prompts con motor determinístico e IA opcional.",
     languageLabel: "Idioma de la interfaz",
     skipToContent: "Saltar al contenido",
@@ -332,7 +364,7 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
     stepMode: "Modo de análisis",
     stepResult: "Resultado",
     footerText: "PromptGuard — inspección local primero; IA solo con consentimiento y sin persistir claves.",
-    examplesHeading: "Ejemplos rápidos (1 clic)",
+    examplesHeading: "Ejemplos",
     inputTypeLabel: "Tipo de entrada",
     languageFieldLabel: "Lenguaje / formato",
     genericLanguage: "Otro lenguaje (secretos + IA)",
@@ -438,6 +470,14 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
   },
   "fr": {
     appTitle: "PromptGuard",
+    compactSubtitle: "Audit de code et IA",
+    compactDemoNotice: "Démo locale · sans clé",
+    showDetails: "Détails",
+    hideDetails: "Masquer",
+    previousPage: "Précédent",
+    nextPage: "Suivant",
+    pageLabel: "Page",
+    otherLanguage: "Autre",
     appSubtitle: "Analyseur hybride de code multilangage et SQL, Dockerfile et prompts avec moteur déterministe et IA optionnelle.",
     languageLabel: "Langue de l'interface",
     skipToContent: "Aller au contenu",
@@ -449,7 +489,7 @@ export const TRANSLATIONS: Record<Lang, UiDictionary> = {
     stepMode: "Mode d'analyse",
     stepResult: "Résultat",
     footerText: "PromptGuard — inspection locale d'abord ; IA uniquement avec consentement et sans persister les clés.",
-    examplesHeading: "Exemples rapides (1 clic)",
+    examplesHeading: "Exemples",
     inputTypeLabel: "Type d'entrée",
     languageFieldLabel: "Langage / format",
     genericLanguage: "Autre langage (secrets + IA)",
