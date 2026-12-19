@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { fetchAnalysisById, fetchHistory, IS_STATIC_DEMO, ProviderError, runAnalysis } from "./api";
 import { QUICK_EXAMPLES } from "./examples";
 import { STATIC_DEMO_NOTICE, TRANSLATIONS } from "./i18n";
+import { PagedPills } from "./PagedPills";
 import type {
   AnalysisHistoryItemDto,
   AnalysisMode,
@@ -59,6 +60,8 @@ export function App() {
 
   const [inputType, setInputType] = useState<InputType>("code");
   const [language, setLanguage] = useState("typescript");
+  const [demoExpanded, setDemoExpanded] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [content, setContent] = useState("");
   const [mode, setMode] = useState<AnalysisMode>("deterministic");
   const [consentExternalAi, setConsentExternalAi] = useState(false);
@@ -108,6 +111,12 @@ export function App() {
     setByokModel(DEFAULT_BYOK_MODELS[nextProvider]);
     setByokKey("");
 
+  };
+
+  const handleInputTypeChange = (next: InputType) => {
+    if (next === inputType) return;
+    setInputType(next);
+    setLanguage(next === "code" ? "typescript" : next === "prompt" ? "markdown" : next);
   };
 
   const handleApplyExample = (exampleId: string) => {
@@ -222,6 +231,21 @@ export function App() {
     URL.revokeObjectURL(url);
   };
 
+  const profileOrder = ["typescript", "javascript", "csharp", "php", "python", "go", "angular", "vue", "react", "java", "generic"];
+  const codePills = profileOrder.map(id => {
+    const name = CODE_LANGUAGES.find(([key]) => key === id)?.[1] ?? id;
+    const label = id === "generic" ? t.genericLanguage : name;
+    return { id, label: id === "typescript" ? "TypeScript" : id === "javascript" ? "JavaScript" : id === "react" ? "React" : id === "generic" ? t.otherLanguage : label, accessibleLabel: label };
+  });
+  const examplePills = QUICK_EXAMPLES.map(sample => ({
+    id: sample.id,
+    label: sample.id === "code" ? "JS / TS" : sample.id === "react" ? "React" : sample.inputType === "code" ? CODE_LANGUAGES.find(([id]) => id === sample.language)?.[1] ?? sample.language : t.inputTypes[sample.inputType],
+    accessibleLabel: sample.id === "code" ? "JavaScript / TypeScript" : undefined
+  }));
+  const activeExample = QUICK_EXAMPLES.find(sample => sample.inputType === inputType && sample.language === language && sample.content === content)?.id ?? null;
+  const activeFormat = inputType === "code" ? codePills.find(p => p.id === language)?.label ?? language : inputType === "prompt" ? "Markdown / AGENTS.md" : t.inputTypes[inputType];
+  const paging = { previousLabel: t.previousPage, nextLabel: t.nextPage, pageLabel: t.pageLabel };
+
   return (
     <div className="pg-shell">
       <a className="pg-skip-link" href="#conteudo">{t.skipToContent}</a>
@@ -231,20 +255,20 @@ export function App() {
             <h1 className="pg-title">
               {t.appTitle}
             </h1>
-            <p className="pg-subtitle">{t.appSubtitle}</p>
+            <p className="pg-subtitle">{t.compactSubtitle}</p>
           </div></div>
           <label className="pg-language">
-            <span>{t.languageLabel}</span>
+            <span className="sr-only">{t.languageLabel}</span>
             <select
               aria-label={t.languageLabel}
               value={lang}
               onChange={(e) => setLang(e.target.value as Lang)}
               className="pg-input"
             >
-              <option value="pt-BR">Português (BR)</option>
-              <option value="en">English</option>
-              <option value="es">Español</option>
-              <option value="fr">Français</option>
+              <option value="pt-BR">PT-BR</option>
+              <option value="en">EN</option>
+              <option value="es">ES</option>
+              <option value="fr">FR</option>
             </select>
           </label>
         </div>
@@ -252,80 +276,58 @@ export function App() {
 
       <main id="conteudo" className="pg-main">
         {IS_STATIC_DEMO && (
-          <section className="pg-notice" aria-labelledby="pg-notice-title">
-            <span className="pg-notice-mark" aria-hidden="true">i</span>
-            <div>
-              <h2 id="pg-notice-title">{STATIC_DEMO_NOTICE[lang].title}</h2>
-              <p>{t.staticNoticeText}</p>
-              <p className="pg-notice-detail">{STATIC_DEMO_NOTICE[lang].body}</p>
+          <section className="pg-notice" aria-label={t.staticNoticeTitle}>
+            <div className="pg-notice-bar">
+              <span className="pg-notice-mark" aria-hidden="true">i</span>
+              <span className="pg-notice-summary">{t.compactDemoNotice}</span>
+              <button type="button" className="pg-details-toggle" aria-expanded={demoExpanded} aria-controls="pg-demo-details" onClick={() => setDemoExpanded(!demoExpanded)}>
+                {demoExpanded ? t.hideDetails : t.showDetails} <span aria-hidden="true">{demoExpanded ? "−" : "+"}</span>
+              </button>
             </div>
-            <a className="pg-text-link" href="https://github.com/agonisingbasher/PromptGuard-" target="_blank" rel="noreferrer">{t.repositoryLink}</a>
+            <div id="pg-demo-details" className="pg-notice-details" hidden={!demoExpanded}>
+              <p>{STATIC_DEMO_NOTICE[lang].body}</p>
+              <a className="pg-text-link" href="https://github.com/agonisingbasher/PromptGuard-" target="_blank" rel="noreferrer">{t.repositoryLink}</a>
+            </div>
           </section>
-        )}       <div className="pg-layout">
-        <section className="min-w-0 space-y-4 lg:col-span-2" aria-labelledby="editor-section-heading">
-          <div className="pg-panel pg-examples-panel">
-            <h2 id="editor-section-heading" className="text-sm font-semibold text-slate-200">
-              <span className="pg-step-number">01</span> {t.stepInput} · {t.examplesHeading}
-            </h2>
-            <div className="pg-examples">
-              {QUICK_EXAMPLES.map((sample) => (
-                <button
-                  key={sample.id}
-                  type="button"
-                  onClick={() => handleApplyExample(sample.id)}
-                  className="pg-input"
-                >
-                  {sample.id === "code" ? "JavaScript / TypeScript" : sample.inputType !== "code" ? t.inputTypes[sample.inputType] : CODE_LANGUAGES.find(([id]) => id === sample.language)?.[1]}
-                </button>
+        )}
+        <div className="pg-layout">
+          <section className="pg-editor-column" aria-labelledby="editor-section-heading">
+          <form onSubmit={(event) => void handleAnalyze(event)} className="pg-panel pg-workbench">
+            <div className="pg-panel-head">
+              <h2 id="editor-section-heading">{t.stepInput}</h2>
+            </div>
+            <div className="pg-input-types" role="group" aria-label={t.inputTypeLabel}>
+              {(["code", "sql", "dockerfile", "prompt"] as InputType[]).map(type => (
+                <button type="button" key={type} className="pg-pill" aria-pressed={inputType === type}
+                  onClick={() => handleInputTypeChange(type)}>{t.inputTypes[type]}</button>
               ))}
             </div>
-          </div>
-
-          <form
-            onSubmit={(event) => void handleAnalyze(event)}
-            className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/60 p-4"
-          >
-            <div className="pg-field-grid">
-              <label className="pg-field">
-                <span className="pg-label">{t.inputTypeLabel}</span>
-                <select
-                  id="pg-input-type" value={inputType}
-                  onChange={(e) => { const next = e.target.value as InputType; setInputType(next); setLanguage(next === "code" ? "typescript" : next === "prompt" ? "markdown" : next); }}
-                  className="pg-input"
-                >
-                  <option value="code">{t.inputTypes.code}</option>
-                  <option value="sql">{t.inputTypes.sql}</option>
-                  <option value="dockerfile">{t.inputTypes.dockerfile}</option>
-                  <option value="prompt">{t.inputTypes.prompt}</option>
-                </select>
-              </label>
-
-              <label className="pg-field">
-                <span className="pg-label">{t.languageFieldLabel}</span>
-                {inputType === "code" ? (
-                  <select id="pg-language-hint" value={language} onChange={(e) => setLanguage(e.target.value)} className="pg-input" aria-describedby="pg-profile-help">
-                    {CODE_LANGUAGES.map(([id, label]) => <option key={id} value={id}>{id === "generic" ? t.genericLanguage : label}</option>)}
-                  </select>
-                ) : <input id="pg-language-hint" value={language} readOnly className="pg-input" />}
-                {inputType === "code" && <small id="pg-profile-help" className="pg-help">{t.profileHelp}</small>}
-              </label>
+            {inputType === "code" ? (
+              <PagedPills label={t.languageFieldLabel} items={codePills} active={language} onSelect={setLanguage} {...paging} />
+            ) : (
+              <div className="pg-format-row"><span>{t.languageFieldLabel}</span><span className="pg-format-chip" aria-label={t.languageFieldLabel + ": " + activeFormat}>{activeFormat}</span></div>
+            )}
+            <div className="pg-editor-frame">
+              <div className="pg-editor-toolbar">
+                <label className="pg-label" htmlFor="pg-content">{t.editorLabel}</label>
+                <span className="pg-format-chip" aria-label={t.languageFieldLabel + ": " + activeFormat}>{activeFormat}</span>
+                <button type="button" className="pg-button pg-button-secondary pg-upload" onClick={() => fileInputRef.current?.click()}>{t.uploadButton}</button>
+                <input ref={fileInputRef} id="pg-file" aria-label={t.uploadButton} hidden type="file" accept=".txt,.md,.prompt,.py,.pyw,.js,.mjs,.cjs,.ts,.mts,.cts,.jsx,.tsx,.cs,.php,.phtml,.go,.java,.vue,.html,.sql,.dockerfile" onChange={(event) => void handleFileUpload(event)} />
+              </div>
+              <textarea rows={10} id="pg-content" aria-describedby="pg-editor-help pg-profile-help"
+                value={content} onChange={(e) => setContent(e.target.value)} placeholder={t.editorPlaceholder} className="pg-editor" />
+              <div className="pg-editor-meta">
+                <p id="pg-editor-help">{t.editorHelp}</p>
+                <span className="pg-characters">{fillTemplate(t.charactersLabel, { count: content.length })}</span>
+              </div>
+              <p id="pg-profile-help" className="pg-profile-help">{inputType === "code" ? t.profileHelp : ""}</p>
+              <PagedPills label={t.examplesHeading} items={examplePills} active={activeExample} onSelect={handleApplyExample} {...paging} />
             </div>
 
-            <div className="pg-editor-wrap">
-              <div className="pg-editor-toolbar"><label className="pg-label" htmlFor="pg-content">{t.editorLabel}</label><label className="pg-button pg-button-secondary pg-upload" htmlFor="pg-file">{t.uploadButton}</label><input id="pg-file" className="sr-only" type="file" accept=".txt,.md,.prompt,.py,.pyw,.js,.mjs,.cjs,.ts,.mts,.cts,.jsx,.tsx,.cs,.php,.phtml,.go,.java,.vue,.html,.sql,.dockerfile" onChange={(event) => void handleFileUpload(event)} /></div></div><textarea
-                rows={14}
-                id="pg-content"
-                aria-describedby="pg-editor-help"
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                placeholder={t.editorPlaceholder}
-                className="pg-editor"
-              />
-            <p id="pg-editor-help" className="pg-help">{t.editorHelp}</p><p className="pg-characters">{fillTemplate(t.charactersLabel, { count: content.length })}</p>
-
             <fieldset className="pg-mode-fieldset">
-              <legend className="pg-legend"><span className="pg-step-number">02</span> {t.stepMode}</legend>
-              <label className="pg-mode-card">
+              <legend className="pg-legend">{t.stepMode}</legend>
+              <div className="pg-mode-grid">
+              <label className="pg-mode-card" data-selected={mode === "deterministic"}>
                 <input
                   type="radio"
                   name="mode"
@@ -334,7 +336,7 @@ export function App() {
                 />
                 <span className="pg-mode-copy"><strong>{t.modeDeterministic}</strong><small>{t.modeDeterministicDesc}</small></span>
               </label>
-              <label className="pg-mode-card">
+              <label className="pg-mode-card" data-selected={mode === "server-ai"} data-disabled={IS_STATIC_DEMO}>
                 <input
                   type="radio"
                   name="mode"
@@ -343,7 +345,7 @@ export function App() {
                 />
                 <span className="pg-mode-copy"><strong>{t.modeServerAi}</strong><small>{t.modeServerAiDesc}</small>{IS_STATIC_DEMO && <em className="pg-badge">{t.serverUnavailableBadge}</em>}</span>
               </label>
-              <label className="pg-mode-card">
+              <label className="pg-mode-card" data-selected={mode === "byok"}>
                 <input
                   type="radio"
                   name="mode"
@@ -352,6 +354,7 @@ export function App() {
                 />
                 <span className="pg-mode-copy"><strong>{t.modeByok}</strong><small>{t.modeByokDesc}</small></span>
               </label>
+            </div>
             </fieldset>
 
             {mode === "byok" && (
@@ -428,17 +431,19 @@ export function App() {
                   setError(null);
                   setResult(null);
                 }}
-                className="pg-input"
+                className="pg-button pg-button-secondary"
               >
                 {t.clearButton}
               </button>
             </div>
           </form>
+          </section>
 
-          <section aria-live="polite" className="space-y-4">
+          <div className="pg-results-column">
+          <section aria-live="polite" className="pg-results">
             {!result && !loading && (
           <section className="pg-result pg-result-empty" aria-labelledby="pg-result-empty-heading">
-            <div className="pg-panel-head"><span className="pg-step" aria-hidden="true">03</span><h2 id="pg-result-empty-heading">{t.stepResult}</h2></div>
+            <div className="pg-panel-head"><h2 id="pg-result-empty-heading">{t.stepResult}</h2></div>
             <p>{t.resultEmpty}</p>
           </section>
         )}
@@ -446,7 +451,7 @@ export function App() {
           <section className="pg-result" aria-labelledby="pg-result-heading">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 id="pg-result-heading" ref={resultHeadingRef} tabIndex={-1} className="pg-result-title"><span className="pg-step" aria-hidden="true">03</span> {t.resultHeading}</h2>
+                    <h2 id="pg-result-heading" ref={resultHeadingRef} tabIndex={-1} className="pg-result-title"> {t.resultHeading}</h2>
                     <div className="mt-1 flex flex-wrap gap-2 text-xs">
                       {result.cacheHit && (
                         <span className="rounded bg-emerald-900/60 px-2 py-1 text-emerald-200">
@@ -466,7 +471,7 @@ export function App() {
                     </div>
                   </div>
 
-                  <div className="pg-actions">
+                  <div className="pg-result-actions">
                     <button
                       type="button"
                       onClick={() => void handleCopyJson()}
@@ -482,8 +487,6 @@ export function App() {
                       {t.downloadReportButton}
                   </button>
                   {copied ? <span className="pg-copied" role="status">{t.copiedFeedback}</span> : null}
-                  {copied ? <span className="pg-copied" role="status">{t.copiedFeedback}</span> : null}
-                    {copied ? <span className="pg-copied" role="status">{t.copiedFeedback}</span> : null}
                   </div>
                 </div>
 
@@ -581,7 +584,7 @@ export function App() {
                       </article>
                     ))
                   )}
-                </div></section>)}</section></section>
+                </div></section>)}</section>
 
         <aside
           aria-labelledby="history-heading" className="pg-panel pg-history"
@@ -593,7 +596,7 @@ export function App() {
             <button
               type="button"
               onClick={() => void loadHistory()}
-              className="min-h-[36px] rounded border border-slate-700 px-2.5 text-xs text-slate-300 hover:bg-slate-800"
+              className="min-h-[40px] rounded border border-slate-700 px-2.5 text-xs text-slate-300 hover:bg-slate-800"
             >
               {t.historyRefresh}
             </button>
@@ -615,7 +618,7 @@ export function App() {
                     <button
                       type="button"
                       onClick={() => void handleOpenHistory(item.id)}
-                      className="min-h-[36px] rounded border border-slate-700 px-2.5 text-xs text-sky-300 hover:bg-slate-800"
+                      className="min-h-[40px] rounded border border-slate-700 px-2.5 text-xs text-sky-300 hover:bg-slate-800"
                     >
                       {t.openHistoryItem}
                     </button>
@@ -626,6 +629,7 @@ export function App() {
             </ul>
           )}
         </aside>
+          </div>
         </div>
       </main>
       <footer className="pg-footer">
